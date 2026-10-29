@@ -100,6 +100,23 @@
   .etiquetaLote{background:rgba(13,46,26,.78);color:#fff;border:0;border-radius:6px;font-size:11px;font-weight:600;padding:2px 6px;box-shadow:none}
   .etiquetaLote::before{display:none}
 
+  /* ── medir caminando ── */
+  .btnMedir{position:fixed;left:12px;top:calc(63px + var(--arriba));z-index:500;border:0;border-radius:11px;background:#fff;color:var(--leaf);
+    font-weight:700;padding:10px 14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .panelMedir{position:fixed;left:12px;right:12px;bottom:calc(86px + var(--abajo));z-index:550;background:#fff;border-radius:14px;
+    box-shadow:0 6px 24px rgba(0,0,0,.18);padding:12px 14px;max-height:calc(100vh - 200px);overflow:auto}
+  .panelMedir h3{font-size:15px;margin:0 0 8px}
+  .cifras{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 8px}
+  .cifras div{background:var(--fog);border-radius:9px;padding:6px 8px}
+  .cifras span{display:block;font-size:11px;color:var(--ink3)}
+  .cifras b{font-size:17px;font-variant-numeric:tabular-nums}
+  .botonesMedir{display:flex;gap:8px;margin-top:8px}
+  .botonesMedir button{flex:1;padding:12px 6px;border-radius:11px;border:1.5px solid var(--border);background:#fff;font-weight:700;color:var(--ink2)}
+  .botonesMedir button.ppal{background:var(--leaf);border-color:var(--leaf);color:#fff}
+  .gpsMalo{color:var(--rojo)} .gpsBueno{color:var(--entra)}
+  .medGuardada{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--border)}
+  .medGuardada:last-child{border-bottom:0}
+
   /* ── barra de abajo ── */
   nav.abajo{position:fixed;left:0;right:0;bottom:0;z-index:600;background:#fff;border-top:1px solid var(--border);
     display:flex;padding:6px 6px calc(6px + var(--abajo))}
@@ -181,7 +198,9 @@
 <!-- ── MAPA ── -->
 <section id="vista-mapa" class="oculto">
   <main><div id="mapa"></div></main>
-  <div class="ubicacion">
+  <button class="btnMedir" id="btnMedir" onclick="abrirMedir()">📏 Medir lote</button>
+  <div class="panelMedir oculto" id="panelMedir"></div>
+  <div class="ubicacion" id="panelUbicacion">
     <div class="txt" id="ubicacionTxt"><b>¿En qué lote estoy?</b>Tocá el botón para usar el GPS.</div>
     <button class="btnGps" id="btnGps" onclick="alternarGps()">Ubicarme</button>
   </div>
@@ -204,7 +223,8 @@
 // ═══════════════════════════════════════════════════════════════
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwXcifOIRXjC3AHXnSNCQUfX6qveSUh_PXnWQbEuBiC3Y80eEb10Ulu7-b5FiSckpNg/exec';
 var USUARIO = { id: 'anyelo', nombre: 'Anyelo' };   // la app es solo de Anyelo
-var LLAVES = { clave: 'cp_app_clave', datos: 'cp_app_datos', cola: 'cp_app_cola', sync: 'cp_app_sync' };
+var LLAVES = { clave: 'cp_app_clave', datos: 'cp_app_datos', cola: 'cp_app_cola', sync: 'cp_app_sync',
+  medicion: 'cp_app_medicion', mediciones: 'cp_app_mediciones' };
 
 // Mismos valores por defecto que el panel de escritorio (si se cambian allá,
 // cambiarlos acá): presupuesto, precios por canal, calibres y ciclos.
@@ -264,7 +284,7 @@ function pedirDatos(llave) {
 }
 
 function procesarDatos(data) {
-  var d = { proyectos: [], tx: [], lotes: [], fincas: [], calibres: CALIBRES_DEFAULT, tc: TC_POR_DEFECTO, maxId: 0 };
+  var d = { proyectos: [], tx: [], lotes: [], fincas: [], mediciones: [], calibres: CALIBRES_DEFAULT, tc: TC_POR_DEFECTO, maxId: 0 };
   (data.proyectos || []).forEach(function (p) {
     var socios = []; try { socios = JSON.parse(p[10] || '[]'); } catch (e) {}
     var precios = JSON.parse(JSON.stringify(PRECIOS_BASE));
@@ -281,6 +301,7 @@ function procesarDatos(data) {
       if (r[0] === 'fincas') { var f = JSON.parse(r[1]); if (Array.isArray(f)) d.fincas = f; }
       if (r[0] === 'calibres_nacional') { var c = JSON.parse(r[1]); if (Array.isArray(c) && c.length) d.calibres = c; }
       if (r[0] === 'tipo_cambio_usd_crc') { var t = parseFloat(r[1]); if (t > 100) d.tc = t; }
+      if (r[0] === 'mediciones_lotes') { var m = JSON.parse(r[1]); if (Array.isArray(m)) d.mediciones = m; }
     } catch (e) {}
   });
   (data.transacciones || []).forEach(function (t) {
@@ -501,7 +522,7 @@ function sincronizar(manual) {
   }).catch(function (e) {
     if (String(e && e.message) === 'clave') { salir(); return; }
     if (manual) aviso('No se pudo conectar. Se reintenta solo.');
-  }).then(function () { SINCRONIZANDO = false; pintarTodo(); });
+  }).then(function () { SINCRONIZANDO = false; pintarTodo(); return subirMediciones(false); });
 }
 
 function marcarListo(ref) {
@@ -547,9 +568,19 @@ function iniciarMapa() {
       .bindTooltip(esc(l.nombre), { permanent: true, direction: 'center', className: 'etiquetaLote' })
       .addTo(CAPA_LOTES);
   });
+  // la última medición de cada lote, en línea punteada encima
+  var vistas = {};
+  misMediciones().forEach(function (m) {
+    var k = m.loteId ? 'l' + m.loteId : m.loteNombre;
+    if (vistas[k] || !m.geo || m.geo.length < 3) return; vistas[k] = true;
+    L.polygon(m.geo, { color: '#f0a500', weight: 2, dashArray: '5 5', fill: false })
+      .bindPopup(esc(m.loteNombre) + '<br>' + Number(m.ha).toFixed(2) + ' ha · ' + (m.metodo === 'dron' ? 'dron' : 'caminando') + ' · ' + fechaCorta(String(m.fecha).slice(0, 10)))
+      .addTo(CAPA_LOTES);
+  });
   setTimeout(function () {
     MAPA.invalidateSize();
-    if (MARCA) return;
+    if (MAPA._loaded && (MARCA || MED)) return;  // no mover el mapa mientras se usa el GPS o se mide
+    if (MED && MED.puntos && MED.puntos.length) { var u = MED.puntos[MED.puntos.length - 1]; MAPA.setView([u.lat, u.lng], 18); return; }
     if (CAPA_LOTES.getLayers().length) MAPA.fitBounds(CAPA_LOTES.getBounds(), { padding: [30, 30] });
     else MAPA.setView([10.8172, -84.6297], 14);
   }, 50);
@@ -617,6 +648,303 @@ function alternarGps() {
     document.getElementById('btnGps').textContent = 'Ubicarme';
   }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
 }
+
+// ═══════════════════════════════════════════════════════════════
+//  Medir caminando — se camina el borde del lote con el GPS del celular.
+//  La medición en curso vive en el celular (si la app se cierra, sigue
+//  donde iba) y al guardar se sube a la hoja Config, llave
+//  'mediciones_lotes', junto con las del dron. El panel de escritorio la
+//  respeta porque guarda intactas las llaves que no conoce.
+// ═══════════════════════════════════════════════════════════════
+var MED_MAX_PREC = 15;     // m: un punto con peor precisión no se usa para el borde
+var MED_PASO = 2;          // m: distancia mínima entre puntos del borde
+var MED_ESQ_LECTURAS = 6;  // lecturas que se promedian al marcar una esquina
+var M2_MANZANA = 6987;
+var MED = null;            // medición en curso
+var MED_VIGILANCIA = null, MED_CAPA = null, MED_ULTIMA = null, WAKE = null, SUBIENDO_MED = false;
+
+function metros(a, b) {
+  var R = 6371000, x = (b.lng - a.lng) * Math.PI / 180 * Math.cos((a.lat + b.lat) / 2 * Math.PI / 180), y = (b.lat - a.lat) * Math.PI / 180;
+  return Math.sqrt(x * x + y * y) * R;
+}
+// Pasa los puntos a metros alrededor del primero (para lotes de pocas hectáreas sobra)
+function aMetros(pts) {
+  var R = 6371000, o = pts[0], c = Math.cos(o.lat * Math.PI / 180);
+  return pts.map(function (p) { return [(p.lng - o.lng) * Math.PI / 180 * R * c, (p.lat - o.lat) * Math.PI / 180 * R]; });
+}
+function areaPerimetro(pts) {
+  if (pts.length < 3) return { m2: 0, perim: 0 };
+  var xy = aMetros(pts), s = 0, per = 0;
+  for (var i = 0; i < xy.length; i++) {
+    var a = xy[i], b = xy[(i + 1) % xy.length];
+    s += a[0] * b[1] - b[0] * a[1];
+    per += Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+  }
+  return { m2: Math.abs(s) / 2, perim: per };
+}
+// Simplifica el borde (Douglas-Peucker) sin perder las esquinas marcadas
+function simplificar(pts, tol) {
+  if (pts.length < 4) return pts.slice();
+  var xy = aMetros(pts), marca = pts.map(function (p) { return !!p.esq; });
+  marca[0] = marca[pts.length - 1] = true;
+  (function rdp(i, j) {
+    var max = 0, k = -1, ax = xy[i][0], ay = xy[i][1], dx = xy[j][0] - ax, dy = xy[j][1] - ay, L = Math.sqrt(dx * dx + dy * dy) || 1;
+    for (var n = i + 1; n < j; n++) {
+      var d = Math.abs(dy * (xy[n][0] - ax) - dx * (xy[n][1] - ay)) / L;
+      if (pts[n].esq) d = Infinity;
+      if (d > max) { max = d; k = n; }
+    }
+    if (k !== -1 && max > tol) { marca[k] = true; rdp(i, k); rdp(k, j); }
+  })(0, pts.length - 1);
+  return pts.filter(function (p, i) { return marca[i]; });
+}
+
+function haTxt(m2) { return (m2 / 10000).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ha'; }
+function mTxt(m) { return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(2).replace('.', ',') + ' km'; }
+
+function pedirPantalla() {
+  if (!('wakeLock' in navigator) || WAKE) return;
+  navigator.wakeLock.request('screen').then(function (w) { WAKE = w; w.addEventListener('release', function () { WAKE = null; }); }).catch(function () {});
+}
+function soltarPantalla() { if (WAKE) { WAKE.release().catch(function () {}); WAKE = null; } }
+
+function misMediciones() {
+  var locales = leer(LLAVES.mediciones, []);
+  var refs = locales.map(function (m) { return m.ref; });
+  return locales.concat((D.mediciones || []).filter(function (m) { return refs.indexOf(m.ref) === -1; }))
+    .sort(function (a, b) { return String(b.fecha) < String(a.fecha) ? -1 : 1; });
+}
+
+function abrirMedir() {
+  if (!MAPA) iniciarMapa();
+  if (VIGILANCIA !== null) alternarGps();
+  document.getElementById('panelUbicacion').classList.add('oculto');
+  document.getElementById('btnMedir').classList.add('oculto');
+  MED = leer(LLAVES.medicion, null);
+  if (MED && MED.puntos) { MED.estado = 'pausa'; dibujarMedicion(); pintarPanelMedir(); aviso('Seguís con la medición de ' + MED.lote.nombre + '. Tocá Seguir.'); return; }
+  MED = null; pintarElegir();
+}
+
+function cerrarMedir() {
+  pararGpsMedir(); soltarPantalla(); MED = null;
+  if (MED_CAPA) MED_CAPA.clearLayers();
+  document.getElementById('panelMedir').classList.add('oculto');
+  document.getElementById('panelUbicacion').classList.remove('oculto');
+  document.getElementById('btnMedir').classList.remove('oculto');
+  iniciarMapa();
+}
+
+function pintarElegir() {
+  var opciones = lotesMios().map(function (l) {
+    var p = l.projId ? D.proyectos.find(function (x) { return x.id === l.projId; }) : null;
+    return { v: 'l' + l.id, t: l.nombre + (p && p.nombre !== l.nombre ? ' (' + p.nombre + ')' : '') };
+  })
+    .concat(misProyectos().filter(function (p) { return !lotesMios().some(function (l) { return l.projId === p.id; }); })
+      .map(function (p) { return { v: 'p' + p.id, t: p.nombre }; }));
+  var meds = misMediciones().slice(0, 5);
+  var h = '<h3>Medir caminando</h3>' +
+    '<div class="campo"><label for="medLote">¿Qué vas a medir?</label><select id="medLote" onchange="document.getElementById(\'medNuevoBox\').classList.toggle(\'oculto\', this.value!==\'nuevo\')">' +
+    opciones.map(function (o) { return '<option value="' + o.v + '">' + esc(o.t) + '</option>'; }).join('') +
+    '<option value="nuevo">Otro lote (escribir nombre)</option></select></div>' +
+    '<div class="campo oculto" id="medNuevoBox"><label for="medNuevo">Nombre</label><input id="medNuevo" type="text" placeholder="Ej: Vaskonia 1 bloque norte" autocomplete="off"></div>' +
+    '<p class="sub">Parate en una esquina del lote, tocá Empezar y caminá todo el borde hasta volver al mismo punto. En cada esquina tocá <b>Esquina</b> y quedate quieto unos segundos. La pantalla queda encendida sola; si se apaga, el GPS se detiene.</p>' +
+    '<div class="botonesMedir"><button onclick="cerrarMedir()">Cerrar</button><button class="ppal" onclick="empezarMedicion()">Empezar</button></div>';
+  if (meds.length) h += '<h3 style="margin-top:14px">Tus mediciones</h3>' + meds.map(function (m) {
+    return '<div class="medGuardada"><span>' + esc(m.loteNombre) + '<small style="display:block;color:var(--ink3)">' + fechaCorta(String(m.fecha).slice(0, 10)) + ' · ' + (m.metodo === 'dron' ? 'dron' : 'caminando') +
+      (m.listo === false ? '<span class="pendiente">sin subir</span>' : '') + '</small></span><b>' + Number(m.ha).toFixed(2).replace('.', ',') + ' ha</b></div>';
+  }).join('');
+  var panel = document.getElementById('panelMedir'); panel.innerHTML = h; panel.classList.remove('oculto');
+}
+
+function empezarMedicion() {
+  if (!navigator.geolocation) { aviso('Este celular no permite usar el GPS aquí.'); return; }
+  var sel = document.getElementById('medLote').value, lote;
+  if (sel === 'nuevo') {
+    var n = document.getElementById('medNuevo').value.trim();
+    if (!n) { aviso('Escribí el nombre del lote.'); return; }
+    lote = { id: null, nombre: n, projId: null };
+  } else if (sel.charAt(0) === 'l') {
+    var l = lotesMios().find(function (x) { return 'l' + x.id === sel; });
+    lote = { id: l.id, nombre: l.nombre, projId: l.projId || null };
+  } else {
+    var p = D.proyectos.find(function (x) { return 'p' + x.id === sel; });
+    lote = { id: null, nombre: p.nombre, projId: p.id };
+  }
+  MED = { lote: lote, puntos: [], inicio: Date.now(), estado: 'midiendo', esquina: null };
+  guardar(LLAVES.medicion, MED);
+  arrancarGpsMedir(); dibujarMedicion(); pintarPanelMedir();
+}
+
+function arrancarGpsMedir() {
+  pedirPantalla();
+  if (MED_VIGILANCIA !== null) return;
+  MED_VIGILANCIA = navigator.geolocation.watchPosition(alLlegarPunto, function (err) {
+    aviso(err.code === 1 ? 'Dale permiso de ubicación a la app en Ajustes del iPhone.' : 'El GPS no responde. Probá al aire libre.');
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+}
+function pararGpsMedir() { if (MED_VIGILANCIA !== null) { navigator.geolocation.clearWatch(MED_VIGILANCIA); MED_VIGILANCIA = null; } }
+
+function alLlegarPunto(pos) {
+  if (!MED) return;
+  var p = { lat: pos.coords.latitude, lng: pos.coords.longitude, prec: Math.round(pos.coords.accuracy), t: Date.now() };
+  MED_ULTIMA = p;
+  if (MED.estado === 'midiendo') {
+    if (MED.esquina) {
+      if (p.prec <= MED_MAX_PREC * 2) MED.esquina.push(p);
+      if (MED.esquina.length >= MED_ESQ_LECTURAS) {
+        var n = MED.esquina.length, prom = MED.esquina.reduce(function (s, q) { return { lat: s.lat + q.lat / n, lng: s.lng + q.lng / n, prec: s.prec + q.prec / n }; }, { lat: 0, lng: 0, prec: 0 });
+        MED.puntos.push({ lat: prom.lat, lng: prom.lng, prec: Math.round(prom.prec), t: p.t, esq: true });
+        MED.esquina = null; aviso('Esquina ' + MED.puntos.filter(function (q) { return q.esq; }).length + ' marcada.');
+      }
+    } else if (p.prec <= MED_MAX_PREC) {
+      var ult = MED.puntos[MED.puntos.length - 1];
+      if (!ult || metros(ult, p) >= MED_PASO) MED.puntos.push(p);
+    }
+    guardar(LLAVES.medicion, MED);
+    dibujarMedicion();
+  }
+  pintarPanelMedir();
+}
+
+function marcarEsquina() { if (MED && MED.estado === 'midiendo') { MED.esquina = []; pintarPanelMedir(); } }
+function pausarMedicion() { if (!MED) return; MED.estado = 'pausa'; MED.esquina = null; pararGpsMedir(); soltarPantalla(); guardar(LLAVES.medicion, MED); pintarPanelMedir(); }
+function seguirMedicion() { if (!MED) return; MED.estado = 'midiendo'; guardar(LLAVES.medicion, MED); arrancarGpsMedir(); pintarPanelMedir(); }
+function borrarUltimo() { if (!MED || !MED.puntos.length) return; MED.puntos.splice(-Math.min(10, MED.puntos.length)); guardar(LLAVES.medicion, MED); dibujarMedicion(); pintarPanelMedir(); }
+
+function dibujarMedicion() {
+  if (!MAPA || !MED) return;
+  if (!MED_CAPA) MED_CAPA = L.featureGroup().addTo(MAPA);
+  MED_CAPA.clearLayers();
+  var ll = MED.puntos.map(function (p) { return [p.lat, p.lng]; });
+  if (MED.estado === 'resumen' && MED.borde) {
+    L.polygon(MED.borde.map(function (p) { return [p.lat, p.lng]; }), { color: '#f0a500', weight: 3, fillColor: '#f0a500', fillOpacity: 0.25 }).addTo(MED_CAPA);
+    return;
+  }
+  if (ll.length > 1) {
+    L.polyline(ll, { color: '#f0a500', weight: 4 }).addTo(MED_CAPA);
+    L.polyline([ll[ll.length - 1], ll[0]], { color: '#f0a500', weight: 2, dashArray: '6 6' }).addTo(MED_CAPA);
+  }
+  MED.puntos.forEach(function (p) { if (p.esq) L.circleMarker([p.lat, p.lng], { radius: 6, color: '#fff', weight: 2, fillColor: '#f0a500', fillOpacity: 1 }).addTo(MED_CAPA); });
+  if (ll.length) L.circleMarker(ll[0], { radius: 7, color: '#fff', weight: 2, fillColor: '#2F7D5D', fillOpacity: 1 }).bindTooltip('Inicio').addTo(MED_CAPA);
+  if (MED_ULTIMA) {
+    L.circle([MED_ULTIMA.lat, MED_ULTIMA.lng], { radius: MED_ULTIMA.prec, color: '#1a73e8', weight: 1, fillOpacity: 0.1 }).addTo(MED_CAPA);
+    L.circleMarker([MED_ULTIMA.lat, MED_ULTIMA.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 }).addTo(MED_CAPA);
+    if (!MAPA._loaded) MAPA.setView([MED_ULTIMA.lat, MED_ULTIMA.lng], 18);
+    else if (MED.estado === 'midiendo' && !MAPA.getBounds().pad(-0.15).contains([MED_ULTIMA.lat, MED_ULTIMA.lng])) MAPA.panTo([MED_ULTIMA.lat, MED_ULTIMA.lng]);
+  }
+}
+
+function pintarPanelMedir() {
+  if (!MED) return;
+  var panel = document.getElementById('panelMedir');
+  if (MED.estado === 'resumen') { pintarResumenMedir(); return; }
+  var r = areaPerimetro(MED.puntos), pts = MED.puntos;
+  var falta = pts.length && MED_ULTIMA ? metros(MED_ULTIMA, pts[0]) : null;
+  var gps = MED_ULTIMA ? '<span class="' + (MED_ULTIMA.prec <= MED_MAX_PREC ? 'gpsBueno' : 'gpsMalo') + '">±' + MED_ULTIMA.prec + ' m</span>' : '…';
+  var h = '<h3>' + esc(MED.lote.nombre) + (MED.estado === 'pausa' ? ' · en pausa' : '') + '</h3>' +
+    '<div class="cifras"><div><span>Área</span><b>' + haTxt(r.m2) + '</b></div><div><span>Borde</span><b>' + mTxt(r.perim) + '</b></div><div><span>GPS</span><b>' + gps + '</b></div></div>';
+  if (MED.esquina) h += '<div class="alerta">Quedate quieto: marcando esquina (' + MED.esquina.length + ' de ' + MED_ESQ_LECTURAS + ')…</div>';
+  else if (MED_ULTIMA && MED_ULTIMA.prec > MED_MAX_PREC && MED.estado === 'midiendo') h += '<div class="alerta">Señal GPS débil (±' + MED_ULTIMA.prec + ' m). Esos puntos no se usan; seguí caminando o esperá a que mejore.</div>';
+  else if (!pts.length) h += '<p class="sub">Esperando la primera señal buena del GPS…</p>';
+  else h += '<p class="sub">' + pts.length + ' puntos · ' + pts.filter(function (p) { return p.esq; }).length + ' esquinas' + (falta !== null && pts.length > 10 ? ' · faltan ' + mTxt(falta) + ' para cerrar' : '') + '</p>';
+  if (MED.estado === 'midiendo') h += '<div class="botonesMedir"><button onclick="pausarMedicion()">Pausar</button><button onclick="marcarEsquina()">Esquina</button><button class="ppal" onclick="terminarMedicion()">Terminar</button></div>';
+  else h += '<div class="botonesMedir"><button onclick="descartarMedicion()">Descartar</button><button onclick="borrarUltimo()">Borrar últimos</button><button class="ppal" onclick="seguirMedicion()">Seguir</button></div>' +
+    (pts.length > 2 ? '<button class="btnSuave" onclick="terminarMedicion()">Terminar con lo que hay</button>' : '');
+  panel.innerHTML = h; panel.classList.remove('oculto');
+}
+
+function terminarMedicion() {
+  if (!MED || MED.puntos.length < 3) { aviso('Todavía no hay suficientes puntos para un área.'); return; }
+  pararGpsMedir(); soltarPantalla();
+  var pts = MED.puntos, cierre = metros(pts[pts.length - 1], pts[0]);
+  var borde = simplificar(pts, 1.5), r = areaPerimetro(borde);
+  var prec = pts.reduce(function (s, p) { return s + p.prec; }, 0) / pts.length;
+  MED.estado = 'resumen';
+  MED.borde = borde.map(function (p) { return { lat: +p.lat.toFixed(7), lng: +p.lng.toFixed(7) }; });
+  MED.res = { m2: r.m2, perim: r.perim, prec: prec, margen: r.perim * prec / 2, cierre: cierre, n: pts.length };
+  guardar(LLAVES.medicion, MED);
+  dibujarMedicion();
+  if (MED_CAPA.getLayers().length) MAPA.fitBounds(MED_CAPA.getBounds(), { padding: [40, 40] });
+  pintarResumenMedir();
+}
+
+function pintarResumenMedir() {
+  var s = MED.res;
+  var h = '<h3>' + esc(MED.lote.nombre) + ' · medido</h3>' +
+    '<div class="cifras"><div><span>Área</span><b>' + haTxt(s.m2) + '</b></div><div><span>Manzanas</span><b>' + (s.m2 / M2_MANZANA).toFixed(2).replace('.', ',') + '</b></div><div><span>Borde</span><b>' + mTxt(s.perim) + '</b></div></div>' +
+    '<p class="sub">Margen de error aproximado: ± ' + (s.margen / 10000).toFixed(2).replace('.', ',') + ' ha (GPS promedio ±' + Math.round(s.prec) + ' m, ' + s.n + ' puntos).</p>';
+  if (s.cierre > 25) h += '<div class="alerta">Terminaste a ' + mTxt(s.cierre) + ' del inicio. El área se calculó cerrando en línea recta entre ese punto y el inicio.</div>';
+  h += '<div class="botonesMedir"><button onclick="descartarMedicion()">Descartar</button><button onclick="compartirKML()">Compartir KML</button><button class="ppal" onclick="guardarMedicion()">Guardar</button></div>';
+  var panel = document.getElementById('panelMedir'); panel.innerHTML = h; panel.classList.remove('oculto');
+}
+
+function descartarMedicion() {
+  if (!confirm('¿Descartar esta medición? No se puede recuperar.')) return;
+  try { localStorage.removeItem(LLAVES.medicion); } catch (e) {}
+  cerrarMedir();
+}
+
+function registroMedicion() {
+  return { ref: 'cel' + MED.inicio, fecha: new Date(MED.inicio).toISOString(), metodo: 'celular',
+    loteId: MED.lote.id, loteNombre: MED.lote.nombre, projId: MED.lote.projId,
+    ha: +(MED.res.m2 / 10000).toFixed(4), perim_m: Math.round(MED.res.perim), prec_m: Math.round(MED.res.prec),
+    margen_ha: +(MED.res.margen / 10000).toFixed(3), puntos: MED.res.n, geo: MED.borde.map(function (p) { return [p.lat, p.lng]; }) };
+}
+
+function guardarMedicion() {
+  var reg = registroMedicion(); reg.listo = false;
+  var lista = leer(LLAVES.mediciones, []).filter(function (m) { return m.ref !== reg.ref; });
+  lista.unshift(reg); guardar(LLAVES.mediciones, lista);
+  try { localStorage.removeItem(LLAVES.medicion); } catch (e) {}
+  aviso('Medición guardada en el celular. Subiendo…');
+  cerrarMedir();
+  subirMediciones(true);
+}
+
+// Sube las mediciones pendientes a Config → 'mediciones_lotes'. Lee la hoja
+// justo antes y reescribe TODAS sus filas tal como llegaron (más la llave
+// nueva), igual que el panel de escritorio, para no borrar nada de nadie.
+function subirMediciones(avisar) {
+  var pend = leer(LLAVES.mediciones, []).filter(function (m) { return m.listo === false; });
+  var llave = clave();
+  if (!pend.length || !llave || !navigator.onLine || SUBIENDO_MED) { if (avisar && pend.length && !navigator.onLine) aviso('Sin señal: la medición se sube sola cuando vuelva.'); return Promise.resolve(); }
+  SUBIENDO_MED = true;
+  return pedirDatos(llave).then(function (data) {
+    if (!data || data.ok !== true) throw new Error('lectura');
+    var filas = (data.config || []).filter(function (r) { return r && r[0]; }).map(function (r) { return [r[0], r[1]]; });
+    if (!filas.some(function (r) { return r[0] === 'lotes_mapa'; })) throw new Error('config incompleta');
+    var actuales = []; var i = filas.findIndex(function (r) { return r[0] === 'mediciones_lotes'; });
+    if (i !== -1) { try { actuales = JSON.parse(filas[i][1]) || []; } catch (e) { throw new Error('mediciones ilegibles'); } }
+    var refs = actuales.map(function (m) { return m.ref; });
+    pend.forEach(function (m) { if (refs.indexOf(m.ref) === -1) { var c = JSON.parse(JSON.stringify(m)); delete c.listo; actuales.push(c); } });
+    var fila = ['mediciones_lotes', JSON.stringify(actuales)];
+    if (i !== -1) filas[i] = fila; else filas.push(fila);
+    return fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: llave, accion: 'reemplazar_todo', hoja: 'Config', filas: filas }) }).then(function (r) { return r.json(); });
+  }).then(function (res) {
+    if (res && res.ok === false) throw new Error(res.mensaje || 'rechazado');
+    var refsPend = pend.map(function (m) { return m.ref; });
+    guardar(LLAVES.mediciones, leer(LLAVES.mediciones, []).map(function (m) { if (refsPend.indexOf(m.ref) !== -1) m.listo = true; return m; }));
+    if (avisar) aviso(pend.length === 1 ? 'Medición subida a la Sheet.' : pend.length + ' mediciones subidas a la Sheet.');
+  }).catch(function () {
+    if (avisar) aviso('No se pudo subir ahora. Queda en el celular y se reintenta sola.');
+  }).then(function () { SUBIENDO_MED = false; });
+}
+
+function compartirKML() {
+  var reg = registroMedicion();
+  var anillo = reg.geo.concat([reg.geo[0]]).map(function (p) { return p[1] + ',' + p[0] + ',0'; }).join(' ');
+  var kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><name>' + esc(reg.loteNombre) + ' ' + reg.ha.toFixed(2) + ' ha</name>' +
+    '<description>Medido caminando con Costa Piña el ' + reg.fecha.slice(0, 10) + ' · ±' + reg.prec_m + ' m</description>' +
+    '<Style><LineStyle><color>ff00a5f0</color><width>3</width></LineStyle><PolyStyle><color>4000a5f0</color></PolyStyle></Style>' +
+    '<Polygon><outerBoundaryIs><LinearRing><coordinates>' + anillo + '</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></kml>';
+  var nombre = reg.loteNombre.replace(/[^\w\- áéíóúñÁÉÍÓÚÑ]/g, '') + ' ' + reg.fecha.slice(0, 10) + '.kml';
+  var archivo = new File([kml], nombre, { type: 'application/vnd.google-earth.kml+xml' });
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) { navigator.share({ files: [archivo], title: nombre }).catch(function () {}); return; }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(archivo); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+}
+
+document.addEventListener('visibilitychange', function () { if (!document.hidden && MED && MED.estado === 'midiendo') pedirPantalla(); });
 
 // ═══════════════════════════════════════════════════════════════
 //  Navegación, entrada y arranque

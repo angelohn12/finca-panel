@@ -4,7 +4,7 @@
 // - La página: primero internet (para recibir arreglos), si no hay, la guardada.
 // - Leaflet, fuentes e íconos: primero lo guardado.
 // - El mapa satelital y la API de Google nunca se guardan acá.
-const VERSION = 'cp-app-1';
+const VERSION = 'cp-app-2';
 const BASE = ['./', './index.html', './manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../apple-touch-icon.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 
