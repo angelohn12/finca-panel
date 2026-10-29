@@ -799,7 +799,7 @@ function alLlegarPunto(pos) {
     } else if (p.prec <= MED_MAX_PREC) {
       var ult = MED.puntos[MED.puntos.length - 1];
       if (!ult || metros(ult, p) >= MED_PASO) MED.puntos.push(p);
-    }
+    } else MED.malos = (MED.malos || 0) + 1;
     guardar(LLAVES.medicion, MED);
     dibujarMedicion();
   }
@@ -844,8 +844,8 @@ function pintarPanelMedir() {
   var h = '<h3>' + esc(MED.lote.nombre) + (MED.estado === 'pausa' ? ' · en pausa' : '') + '</h3>' +
     '<div class="cifras"><div><span>Área</span><b>' + haTxt(r.m2) + '</b></div><div><span>Borde</span><b>' + mTxt(r.perim) + '</b></div><div><span>GPS</span><b>' + gps + '</b></div></div>';
   if (MED.esquina) h += '<div class="alerta">Quedate quieto: marcando esquina (' + MED.esquina.length + ' de ' + MED_ESQ_LECTURAS + ')…</div>';
-  else if (MED_ULTIMA && MED_ULTIMA.prec > MED_MAX_PREC && MED.estado === 'midiendo') h += '<div class="alerta">Señal GPS débil (±' + MED_ULTIMA.prec + ' m). Esos puntos no se usan; seguí caminando o esperá a que mejore.</div>';
-  else if (!pts.length) h += '<p class="sub">Esperando la primera señal buena del GPS…</p>';
+  else if (MED_ULTIMA && MED_ULTIMA.prec > MED_MAX_PREC && MED.estado === 'midiendo') h += '<div class="alerta">Señal GPS débil (±' + MED_ULTIMA.prec + ' m): para medir hace falta ±' + MED_MAX_PREC + ' m o menos. Esos puntos no se usan' + (MED.malos ? ' (' + MED.malos + ' descartados)' : '') + '. Bajo techo o entre edificios casi nunca mejora; al aire libre sí.</div>';
+  else if (!pts.length) h += '<p class="sub">' + (MED_ULTIMA ? 'Señal buena. Empezá a caminar el borde: se guarda un punto cada ' + MED_PASO + ' m.' : 'Esperando la señal del GPS…') + '</p>';
   else h += '<p class="sub">' + pts.length + ' puntos · ' + pts.filter(function (p) { return p.esq; }).length + ' esquinas' + (falta !== null && pts.length > 10 ? ' · faltan ' + mTxt(falta) + ' para cerrar' : '') + '</p>';
   if (MED.estado === 'midiendo') h += '<div class="botonesMedir"><button onclick="pausarMedicion()">Pausar</button><button onclick="marcarEsquina()">Esquina</button><button class="ppal" onclick="terminarMedicion()">Terminar</button></div>';
   else h += '<div class="botonesMedir"><button onclick="descartarMedicion()">Descartar</button><button onclick="borrarUltimo()">Borrar últimos</button><button class="ppal" onclick="seguirMedicion()">Seguir</button></div>' +
@@ -854,7 +854,13 @@ function pintarPanelMedir() {
 }
 
 function terminarMedicion() {
-  if (!MED || MED.puntos.length < 3) { aviso('Todavía no hay suficientes puntos para un área.'); return; }
+  if (!MED) return;
+  if (MED.puntos.length < 3) {
+    if (!MED_ULTIMA) aviso('Todavía no llega señal del GPS. Esperá unos segundos al aire libre.');
+    else if (!MED.puntos.length || MED_ULTIMA.prec > MED_MAX_PREC) aviso('El GPS está débil (±' + MED_ULTIMA.prec + ' m) y esos puntos no sirven para medir. Salí a un lugar abierto, lejos de techos y edificios.');
+    else aviso('Caminá un poco más: hacen falta al menos 3 puntos y se guarda uno cada ' + MED_PASO + ' m que avanzás.');
+    return;
+  }
   pararGpsMedir(); soltarPantalla();
   var pts = MED.puntos, cierre = metros(pts[pts.length - 1], pts[0]);
   var borde = simplificar(pts, 1.5), r = areaPerimetro(borde);
