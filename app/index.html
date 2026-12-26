@@ -300,7 +300,9 @@ function procesarDatos(data) {
       if (r[0] === 'lotes_mapa') { var l = JSON.parse(r[1]); if (Array.isArray(l)) d.lotes = l; }
       if (r[0] === 'fincas') { var f = JSON.parse(r[1]); if (Array.isArray(f)) d.fincas = f; }
       if (r[0] === 'calibres_nacional') { var c = JSON.parse(r[1]); if (Array.isArray(c) && c.length) d.calibres = c; }
-      if (r[0] === 'tipo_cambio_usd_crc') { var t = parseFloat(r[1]); if (t > 100) d.tc = t; }
+      if (r[0] === 'tipo_cambio_usd_crc') { var t = parseFloat(r[1]); if (t > 100 && !d.tcPanel) d.tc = t; }
+      // El que se pone a mano en el panel manda sobre el del día
+      if (r[0] === 'tc_panel') { var tp = parseFloat(r[1]); if (tp >= 100 && tp <= 2000) d.tc = d.tcPanel = tp; }
       if (r[0] === 'mediciones_lotes') { var m = JSON.parse(r[1]); if (Array.isArray(m)) d.mediciones = m; }
     } catch (e) {}
   });
@@ -336,7 +338,7 @@ function ingresoEstimado(p) {
   var plantas = (p.plantas || 65000) * p.ha * (1 - (p.mort || 5) / 100);
   var precioNac = D.calibres.reduce(function (s, c) { return s + (c.pct / 100) * c.precioCRC; }, 0);
   return (p.precios || PRECIOS_BASE).reduce(function (s, pr) {
-    if (pr.key === 'nac') return s + plantas * (pr.pct / 100) * precioNac / TC_POR_DEFECTO;
+    if (pr.key === 'nac') return s + plantas * (pr.pct / 100) * precioNac / (D.tcPanel || TC_POR_DEFECTO);
     return s + ton * (pr.pct / 100) * 1000 * pr.precio;
   }, 0);
 }
@@ -446,7 +448,7 @@ function cosechaPorProyecto() {
 function mostrarEquivalente() {
   var m = parseMonto(document.getElementById('fMonto').value); var mon = document.getElementById('fMoneda').value;
   document.getElementById('fEquiv').textContent = !m ? '' :
-    (mon === 'CRC' ? '≈ $' + (m / D.tc).toFixed(2) + ' a ₡' + Math.round(D.tc) + ' por dólar' : '≈ ' + crc(m * D.tc));
+    (mon === 'CRC' ? '≈ $' + (m / D.tc).toFixed(2) + ' a ₡' + Math.round(D.tc * 100) / 100 + ' por dólar' : '≈ ' + crc(m * D.tc));
 }
 
 function limpiarFormulario() {
@@ -466,7 +468,7 @@ function guardarMovimiento() {
   // Igual que el panel: el monto en colones queda al inicio de las notas, y
   // una referencia corta evita subir dos veces lo mismo si se corta la señal.
   var ref = Math.random().toString(36).slice(2, 8);
-  var notas = ((mon === 'CRC' ? '[₡' + Math.round(monto).toLocaleString('es-CR') + ' @ ₡' + Math.round(D.tc) + '/$] ' : '') +
+  var notas = ((mon === 'CRC' ? '[₡' + Math.round(monto).toLocaleString('es-CR') + ' @ ₡' + Math.round(D.tc * 100) / 100 + '/$] ' : '') +
     document.getElementById('fNotas').value.trim()).trim();
   notas = (notas ? notas + ' ' : '') + '(cel ' + ref + ')';
   var cola = leer(LLAVES.cola, []);
