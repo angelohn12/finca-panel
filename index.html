@@ -108,19 +108,19 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
 .bal-value.debe{color:var(--debe);}
 .bal-sub{font-size:10.5px;font-weight:500;color:var(--ink4);margin-top:3px;font-variant-numeric:tabular-nums;}
 .bal-nota{font-size:11px;color:var(--ink4);line-height:1.55;padding:10px 16px;border-top:1px solid var(--border);background:var(--fog);}
-.bal-seccion{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink4);padding:10px 16px 4px;background:var(--card);display:flex;align-items:center;gap:7px;}
+
 /* Registro guiado: una pregunta por pantalla. Sin la clase .guiado se ve todo junto. */
 .guia{display:none;}
 .guiado .guia{display:block;}
 .guiado .paso{display:none;}
 .guiado .paso.activo{display:block;}
 .guiado .solo-junto{display:none;}
-.guiado #n-sugerencia{display:none !important;}
 .guia-pregunta{font-size:18px;font-weight:500;color:var(--ink);margin-bottom:14px;}
 .guia-avance{display:flex;gap:5px;margin-bottom:16px;}
 .guia-avance i{flex:1;height:4px;border-radius:2px;background:var(--border);}
 .guia-avance i.ya{background:var(--leaf);}
-.guia-ops{display:grid;gap:9px;margin-bottom:14px;}
+.guia-ops{gap:9px;margin-bottom:14px;}
+.guiado .guia.guia-ops{display:grid;}
 .guia-op{display:block;width:100%;text-align:left;padding:14px 16px;min-height:52px;border:1.5px solid var(--border);border-radius:10px;background:var(--card);font-family:inherit;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;}
 .guia-op small{display:block;font-size:11.5px;font-weight:400;color:var(--ink4);margin-top:2px;}
 .guia-op:hover,.guia-op.sel{border-color:var(--leaf);background:var(--mist);}
@@ -144,14 +144,6 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
 .tx-ed{display:flex;gap:2px;justify-content:flex-end;}
 .tx-ed button{background:none;border:none;cursor:pointer;color:var(--ink4);font-size:15px;padding:4px 6px;border-radius:5px;}
 .tx-ed button:hover{background:var(--mist);color:var(--ink);}
-/* Donut de gasto por categoria (Finanzas) — parte de un todo, maximo 6+Otros,
-   numero directo en la leyenda en vez de eje/leyenda de color suelta. */
-.donut-wrap{display:flex;align-items:center;gap:24px;padding:16px;flex-wrap:wrap;}
-.donut-leg{flex:1;min-width:180px;}
-.donut-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--fog);font-size:12px;}
-.donut-row:last-child{border-bottom:none;}
-.donut-row .dot{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:8px;flex-shrink:0;}
-.donut-val{font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap;}
 .esq-drop .ico{font-size:26px;margin-bottom:6px;}
 .esq-drop h4{font-size:13.5px;font-weight:500;color:var(--ink);margin:0 0 3px;}
 .esq-drop p{font-size:12px;color:var(--ink4);margin:0;}
@@ -199,8 +191,11 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
   .page{padding:14px 12px;}
   .pt{font-size:19px;}
   .g4,.g3,.g2{grid-template-columns:1fr;}
-  .ph .btn{width:100%;justify-content:center;}
+  .ph .btn{width:100%;justify-content:center;white-space:nowrap;}
   .ph>div:first-child{width:100%;}
+  #p-movimientos .ph>div:last-child{display:grid!important;grid-template-columns:1fr 1fr;width:100%;}
+  #p-movimientos .ph .btn-primary{order:-1;grid-column:1/-1;}
+  #p-movimientos .ph .btn-ghost:nth-of-type(2){order:3;grid-column:1/-1;}
 }
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;}
 .ch{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
@@ -305,7 +300,18 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
 
 .tx-filtros{display:flex;gap:7px;flex-wrap:wrap;}
 .tx-filtros .fi{width:250px;padding:5px 10px;font-size:12px;}
-/* En el teléfono cada movimiento es una ficha de dos renglones: sin arrastrar de lado. */
+/* En el teléfono, la tableta o una ventana angosta cada movimiento es una ficha de dos renglones: sin arrastrar de lado. */
+@media (min-width:641px) and (max-width:1145px){
+  .tx-hdr{display:none;}
+  .tx-row{min-width:0;grid-template-columns:minmax(0,1fr) 130px 130px 60px;gap:3px 10px;}
+  .tx-row>:nth-child(3){grid-column:1;grid-row:1;overflow-wrap:anywhere;}
+  .tx-row>:nth-child(4){grid-column:2;grid-row:1;}
+  .tx-row>:nth-child(6){grid-column:3;grid-row:1;}
+  .tx-row>:nth-child(7){grid-column:4;grid-row:1/3;}
+  .tx-row>:nth-child(1){grid-column:1;grid-row:2;}
+  .tx-row>:nth-child(5){grid-column:2;grid-row:2;}
+  .tx-row>:nth-child(2){grid-column:3;grid-row:2;justify-self:end;}
+}
 @media (max-width:640px){
   .tx-hdr{display:none;}
   .tx-row{min-width:0;grid-template-columns:1fr auto 60px;gap:3px 8px;padding:12px 14px;}
@@ -537,11 +543,10 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
 <div class="nav-scrim" id="nav-scrim" onclick="toggleNavMenu()"></div>
 <nav id="nav-menu">
   <div class="sb-brand"><div class="nav-icon">🍍</div><div class="nav-brand">Costa <span>Piña</span></div></div>
-  <button class="nav-tab" id="tab-asistente" onclick="pg('asistente',this)">🧠 Asistente</button>
+  <button class="nav-tab" id="tab-asistente" onclick="pg('asistente',this)">🧮 Contabilidad</button>
   <button class="nav-tab active" id="tab-portafolio" onclick="pg('portafolio',this)">📁 Portafolio</button>
   <button class="nav-tab" id="tab-mivista" onclick="pg('mivista',this)">👤 Mi Vista</button>
   <button class="nav-tab" id="tab-movimientos" onclick="pg('movimientos',this)">💳 Movimientos</button>
-  <button class="nav-tab" id="tab-finanzas" onclick="pg('finanzas',this)">📊 Finanzas</button>
   <button class="nav-tab" id="tab-terreno" onclick="pg('terreno',this)">🗺️ Terreno</button>
   <button class="nav-tab" id="tab-documentos" onclick="pg('documentos',this)">📄 Documentos</button>
   <button class="nav-tab" id="tab-misfinanzas" onclick="pg('misfinanzas',this)">💸 Mis Finanzas</button>
@@ -574,7 +579,7 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
       </div>
       <div style="text-align:right;flex-shrink:0;margin-left:16px">
         <div style="font-size:10px;opacity:.4;text-transform:uppercase;letter-spacing:1px">Estado</div>
-        <div style="font-size:12px;font-weight:500;color:var(--lime2);margin-top:2px">⚡ En reactivación</div>
+        <div style="font-size:12px;font-weight:500;color:var(--lime2);margin-top:2px">Activa</div>
       </div>
     </div>
     <div class="emp-stats" id="emp-stats"></div>
@@ -646,7 +651,7 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
 
 <!-- ══ MI VISTA ══ -->
 <div class="page" id="p-mivista">
-  <div class="ph"><div><div class="pt">Mi Vista</div><div class="ps">Tu participación, retornos esperados y reales — información personal, no la ve el otro usuario</div></div></div>
+  <div class="ph"><div><div class="pt">Mi Vista</div><div class="ps">Tu participación, utilidad proyectada y real — información personal, no la ve el otro usuario</div></div></div>
 
   <div class="mv-hero">
     <div style="display:flex;justify-content:space-between;align-items:flex-start">
@@ -657,36 +662,36 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
       <div style="text-align:right;flex-shrink:0;margin-left:16px;cursor:pointer" onclick="abrirModalSalario()" title="Tocá para editar tu salario objetivo">
         <div style="font-size:10px;opacity:.4;text-transform:uppercase;letter-spacing:1px">Salario externo ✎</div>
         <div style="font-size:16px;font-weight:500;color:#a8d5ff;margin-top:2px" id="mv-salario">—</div>
-        <div style="font-size:10px;opacity:.4;margin-top:3px">hasta el cruce</div>
+        <div style="font-size:10px;opacity:.4;margin-top:3px">hasta vivir de JORISU</div>
       </div>
     </div>
     <div class="mv-stats" id="mv-stats"></div>
   </div>
 
-  <div class="sec">Mis proyectos · retorno esperado por proyecto</div>
+  <div class="sec">Mis proyectos · utilidad proyectada</div>
   <div id="mv-proyectos"></div>
 
-  <div class="sec">Presupuestado vs real · ingresos acumulados</div>
+  <div class="sec">Utilidad proyectada y real</div>
   <div class="card">
-    <div class="ch"><div class="ct">Comparativo · mi parte en cada proyecto</div><div class="ctag" id="mv-vs-tag">proyectado vs real</div></div>
+    <div class="ch"><div class="ct">Tu parte en cada proyecto, antes de impuestos</div><div class="ctag" id="mv-vs-tag">proyectado vs real</div></div>
     <div class="cb" id="mv-vs-list"><div style="padding:20px;text-align:center;color:var(--ink4);font-size:12px">Cargando…</div></div>
   </div>
 
-  <div class="sec">Punto de cruce · ¿cuándo la empresa supera al salario?</div>
+  <div id="mv-indep"><div class="sec">Independencia financiera</div>
   <div class="card">
-    <div class="ch"><div class="ct">Modelo de independencia financiera</div><div class="ctag badge-proy">proyectado</div></div>
+    <div class="ch"><div class="ct">Cuándo podrías vivir de JORISU</div><div class="ctag badge-proy">proyectado</div></div>
     <div class="cb" id="mv-cruce"><div style="padding:20px;text-align:center;color:var(--ink4);font-size:12px">Cargando…</div></div>
-  </div>
+  </div></div>
 
-  <div class="sec">📅 Calendario de mis ingresos · cuándo cae la plata</div>
+  <div class="sec">📅 Calendario de distribución de utilidades</div>
   <div class="card">
-    <div class="ch"><div class="ct">Tu parte, mes a mes (según fecha estimada de cosecha)</div><div class="ctag badge-proy">estimado</div></div>
+    <div class="ch"><div class="ct">Tu parte antes de impuestos, según la fecha estimada de cosecha</div><div class="ctag badge-proy">estimado</div></div>
     <div class="cb" id="mv-calendario"><div style="padding:20px;text-align:center;color:var(--ink4);font-size:12px">Cargando…</div></div>
   </div>
 
-  <div class="sec">Ingresos anuales estimados</div>
+  <div class="sec">Utilidad anual estimada</div>
   <div class="card">
-    <div class="ch"><div class="ct">Total de tu parte por año calendario</div><div class="ctag badge-proy">estimado</div></div>
+    <div class="ch"><div class="ct">Tu parte antes de impuestos, por año</div><div class="ctag badge-proy">estimado</div></div>
     <div class="cb" id="mv-anual"><div style="padding:20px;text-align:center;color:var(--ink4);font-size:12px">Cargando…</div></div>
   </div>
 </div>
@@ -739,33 +744,6 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
 <div class="page" id="p-asistente"></div>
 
 <!-- ══ FINANZAS ══ -->
-<div class="page" id="p-finanzas">
-  <div class="ph"><div><div class="pt">Finanzas</div><div class="ps">Presupuesto vs ejecución real · por proyecto</div></div></div>
-  <!-- Balance de la sociedad completa (no por proyecto) — alimentado por la
-       automatización de n8n que lee facturas del correo y escribe en Config
-       (ver memoria jorisu_sistema_contable). Oculta si aún no hay datos. -->
-  <div class="card" id="bal-jorisu-card" style="display:none">
-    <div class="ch"><div class="ct">JORISU — Balance general</div><div class="ctag" id="bal-jorisu-fecha">—</div></div>
-    <div class="cb" style="padding:0" id="bal-jorisu"></div>
-  </div>
-  <div class="field" style="max-width:300px;margin-bottom:16px">
-    <label>Proyecto</label>
-    <select id="fin-proj-sel" class="fi" onchange="renderFin()"></select>
-  </div>
-  <div class="card">
-    <div class="ch"><div class="ct">Ingresos vs gastos por mes</div><div class="ctag" id="fin-flujo-tag">últimos 6 meses</div></div>
-    <div class="cb" id="fin-flujo"><div style="padding:20px;text-align:center;color:var(--ink4);font-size:12px">Cargando…</div></div>
-  </div>
-  <div class="card">
-    <div class="ch"><div class="ct">Gasto por categoría</div><div class="ctag" id="fin-donut-tag">$0</div></div>
-    <div id="fin-donut"><div style="padding:20px;text-align:center;color:var(--ink4);font-size:12px">Cargando…</div></div>
-  </div>
-  <div class="card">
-    <div class="ch"><div class="ct">Real vs presupuestado</div><div class="ctag" id="fin-tag">$0</div></div>
-    <div class="cb" id="fin-bars"><div style="padding:20px;text-align:center;color:var(--ink4);font-size:12px">Cargando…</div></div>
-  </div>
-</div>
-
 <!-- ══ TERRENO — mapa de lotes + bloques de siembra ══ -->
 <!-- Antes eran dos pestañas separadas. Son lo mismo: el terreno. El mapa dice
      DÓNDE está y cuánto mide; los bloques dicen cómo está dividido por dentro. -->
@@ -1099,7 +1077,7 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
       <div class="field"><label>Fecha de siembra</label><input type="month" id="np-siembra" class="fi"></div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px">
-      <div class="field"><label>Inversión presupuestada ($)</label><input type="number" id="np-inv" class="fi" placeholder="Ej: 30000" min="0"></div>
+      <div class="field"><label>Inversión presupuestada (US$)</label><input type="number" id="np-inv" class="fi" placeholder="Ej: 30000" min="0" oninput="npInvEq()"><div id="np-inv-eq" style="font-size:11px;color:var(--ink4);margin-top:3px"></div></div>
       <div class="field"><label>Ciclo</label>
         <select id="np-ciclo" class="fi"><option value="PC">PC · Primera Cosecha</option><option value="SC">SC · Segunda Cosecha</option><option value="TC">TC · Tercera Cosecha</option><option value="Otro">Otro</option></select>
       </div>
@@ -1128,7 +1106,7 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
         </select>
         <button type="button" class="btn btn-ghost btn-sm" onclick="precargarModeloCosto()">Precargar</button>
       </div>
-      <div style="font-size:10px;color:var(--ink4);margin-top:5px">Completa Inversión y el presupuesto por categoría (pestaña Finanzas) — siempre editable después.</div>
+      <div style="font-size:10px;color:var(--ink4);margin-top:5px">Completa Inversión y el reparto por categoría que usa Contabilidad → Análisis. Siempre se puede cambiar.</div>
     </div>
     <div class="field" style="margin-bottom:14px">
       <label>Color del proyecto</label>
@@ -1140,10 +1118,10 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
         <div style="font-size:12px;font-weight:500;color:var(--ink2)">Participantes del proyecto</div>
         <button class="btn btn-ghost btn-sm" onclick="addSocioRow()">+ Agregar participante</button>
       </div>
-      <div style="font-size:11px;color:var(--ink4);margin-bottom:10px">El % de ganancia debe sumar 100%. El aporte es el capital en USD.</div>
+      <div style="font-size:11px;color:var(--ink4);margin-bottom:10px">El % de utilidad debe sumar 100%. El aporte es lo que cada quien se comprometió a poner, en dólares.</div>
       <div id="socios-rows"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 10px;background:var(--fog);border-radius:6px">
-        <span style="font-size:11px;color:var(--ink3)">Total % ganancia:</span>
+        <span style="font-size:11px;color:var(--ink3)">Total % de utilidad:</span>
         <span style="font-size:13px;font-weight:500;font-family:'JetBrains Mono',monospace" id="pct-total">0%</span>
       </div>
     </div>
@@ -1166,8 +1144,8 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
 
     <div class="paso" data-paso="1">
       <div class="guia-ops guia">
-        <button type="button" class="guia-op" data-tipo="Gasto" onclick="guiaTipo('Gasto')">💸 Salió plata<small>Una compra, un pago, un servicio</small></button>
-        <button type="button" class="guia-op" data-tipo="Ingreso" onclick="guiaTipo('Ingreso')">📈 Entró plata<small>Una venta u otro ingreso</small></button>
+        <button type="button" class="guia-op" data-tipo="Gasto" onclick="guiaTipo('Gasto')">💸 Gasto<small>Una compra, un pago, un servicio</small></button>
+        <button type="button" class="guia-op" data-tipo="Ingreso" onclick="guiaTipo('Ingreso')">📈 Ingreso<small>Una venta u otro ingreso</small></button>
       </div>
       <div class="field solo-junto" style="margin-bottom:11px">
         <label>Tipo</label>
@@ -1180,27 +1158,32 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
 
     <div class="paso" data-paso="2">
       <div class="guia-ops guia" id="guia-socs"></div>
-      <div class="field solo-junto" style="margin-bottom:11px"><label>Sociedad</label><select id="n-soc" class="fi" onchange="poblarProyMov()"></select></div>
+      <div class="field solo-junto" style="margin-bottom:11px"><label>Sociedad</label><select id="n-soc" class="fi" onchange="poblarProyMov();sugerenciaContable()"></select></div>
     </div>
 
     <div class="paso" data-paso="3">
       <div style="margin-bottom:11px"><div class="field"><label>Monto</label>
         <div style="display:flex;gap:6px">
-          <select id="n-mon" class="fi" style="width:78px;flex-shrink:0" onchange="actualizarEquivalenteMonto()"><option value="USD">$ USD</option><option value="CRC">₡ CRC</option></select>
+          <select id="n-mon" class="fi" style="width:78px;flex-shrink:0" onchange="actualizarEquivalenteMonto();sugerenciaContable()"><option value="USD">$ USD</option><option value="CRC">₡ CRC</option></select>
           <input type="number" id="n-m" class="fi" style="font-size:17px;font-weight:500" placeholder="0.00" step="0.01" min="0" inputmode="decimal" onkeydown="if(event.key==='Enter'&&guiaActiva())guiaSigue()" oninput="actualizarEquivalenteMonto();sugerenciaContable()">
         </div>
         <div id="n-m-equiv" style="font-size:11px;color:var(--ink4);margin-top:3px"></div>
         <button type="button" onclick="abrirTC()" style="align-self:flex-start;background:none;border:none;padding:4px 0;font:inherit;font-size:11px;color:var(--leaf);text-decoration:underline;cursor:pointer">Cambiar tipo de cambio (₡<span class="tc-valor">500</span>)</button>
       </div></div>
-      <div class="field" style="margin-bottom:14px"><label>Fecha</label><input type="date" id="n-f" class="fi"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px">
+        <div class="field"><label>Fecha</label><input type="date" id="n-f" class="fi"></div>
+        <div class="field"><label>¿Cómo se pagó?</label><select id="n-pago" class="fi" onchange="pagoCambio();sugerenciaContable()"><option value="">De la cuenta de la sociedad</option></select></div>
+        <div class="field" id="n-vence-w" style="display:none"><label>¿Cuándo vence?</label><input type="date" id="n-vence" class="fi"></div>
+      </div>
     </div>
 
     <div class="paso" data-paso="4">
-    <div id="n-sugerencia" style="display:none;font-size:11.5px;line-height:1.5;border-radius:8px;padding:9px 11px;margin-bottom:11px"></div>
-    <div class="field" style="margin-bottom:11px"><label>Descripción <span style="text-transform:none;font-weight:400;color:var(--ink4)" id="n-d-opcional"></span></label><input type="text" id="n-d" class="fi" placeholder="Ej: 1.000 kg de fertilizante" oninput="sugerenciaContable();guiaFrase()"></div>
+    <div class="field" style="margin-bottom:11px"><label>Descripción <span style="text-transform:none;font-weight:400;color:var(--ink4)" id="n-d-opcional"></span></label><input type="text" id="n-d" class="fi" placeholder="Ej: 1.000 kg de fertilizante" oninput="guiaFrase()"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px">
         <div class="field"><label>Proveedor / Cliente</label><input type="text" id="n-p" class="fi" placeholder="Nombre" list="dl-prov" autocomplete="off" oninput="guiaFrase()" onchange="catDeProveedor()"><datalist id="dl-prov"></datalist></div>
         <div class="field"><label>N.º de factura (opcional)</label><input type="text" id="n-fact" class="fi" placeholder="Si la tenés a mano" oninput="guiaFrase()"></div>
+        <div class="field" style="grid-column:1/-1"><label>IVA que trae la factura, en ₡ (opcional)</label>
+          <div style="display:flex;gap:6px"><input type="number" id="n-iva" class="fi" min="0" step="0.01" inputmode="decimal" oninput="sugerenciaContable()" placeholder="Ya incluido en el total"><button type="button" class="btn btn-ghost btn-sm" style="white-space:nowrap" onclick="ivaDe(1)">1 %</button><button type="button" class="btn btn-ghost btn-sm" style="white-space:nowrap" onclick="ivaDe(13)">13 %</button></div></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px">
         <div class="field"><label>Categoría <button type="button" onclick="abrirListas('cats')" style="background:none;border:none;padding:0 0 0 4px;font:inherit;text-transform:none;letter-spacing:0;font-weight:400;color:var(--leaf);text-decoration:underline;cursor:pointer">editar lista</button></label>
@@ -1223,6 +1206,7 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
     <div class="field" style="margin-bottom:14px"><label>Notas</label><textarea id="n-n" class="fi" style="min-height:48px;resize:vertical" oninput="sugerenciaContable()"></textarea></div>
       </details>
       <div class="guia guia-frase" id="guia-frase"></div>
+      <div id="n-sugerencia" style="display:none;font-size:11.5px;line-height:1.5;border-radius:8px;padding:9px 11px;margin-bottom:14px"></div>
     </div>
 
     <div style="display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap">
@@ -1248,33 +1232,31 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
 
 <!-- ══ DOCUMENTOS FINANCIEROS ══ -->
 <div class="page" id="p-documentos">
-  <div class="ph"><div><div class="pt">Documentos</div><div class="ps">Generá un flujo de caja / plan de proyecto formal, listo para bancos u otros trámites</div></div></div>
+  <div class="ph"><div><div class="pt">Documentos</div><div class="ps">Generá un flujo de efectivo proyectado o un plan de proyecto, listo para bancos u otros trámites</div></div></div>
   <div class="card">
     <div class="ch"><div class="ct">Generar documento financiero</div></div>
     <div class="cb">
-      <div class="field" style="margin-bottom:14px">
-        <label>Proyecto(s) a incluir</label>
-        <div id="doc-proyectos" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:9px"></div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px">
-        <div class="field">
-          <label>Tipo de documento</label>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="field"><label>Sociedad que lo emite</label><select id="doc-soc" class="fi" onchange="renderDocProyectos()"></select></div>
+        <div class="field"><label>Tipo de documento</label>
           <select id="doc-tipo" class="fi">
-            <option value="completo">Flujo de caja completo (ingresos y egresos)</option>
+            <option value="completo">Flujo de efectivo proyectado (ingresos y egresos)</option>
             <option value="ingresos">Proyección de ingresos únicamente</option>
           </select>
         </div>
-        <div class="field">
-          <label>Dirigido a (opcional)</label>
-          <input type="text" id="doc-destinatario" class="fi" placeholder="Ej: Banco Popular, BCR, socio inversionista...">
-        </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px">
-        <div class="field">
-          <label>Saldo inicial de efectivo (opcional, US$)</label>
-          <input type="number" id="doc-saldo-inicial" class="fi" placeholder="0.00" step="0.01" min="0">
-          <div style="font-size:10.5px;color:var(--ink4);margin-top:3px">Solo aplica al "Flujo de caja completo" — es el efectivo con el que arranca el período.</div>
-        </div>
+      <div class="field" style="margin-bottom:14px">
+        <label>Proyectos a incluir</label>
+        <div id="doc-proyectos" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:9px"></div>
+      </div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="field"><label>Moneda del documento</label><select id="doc-mon" class="fi"><option value="CRC">Colones (₡)</option><option value="USD">Dólares (US$)</option></select></div>
+        <div class="field"><label>Dirigido a (opcional)</label><input type="text" id="doc-destinatario" class="fi" placeholder="Ej: Banco Popular, BCR, socio inversionista..."></div>
+      </div>
+      <div class="field" style="margin-bottom:14px">
+        <label>Efectivo al inicio del período (opcional, en la moneda elegida)</label>
+        <input type="number" id="doc-saldo-inicial" class="fi" placeholder="0" step="0.01" min="0">
+        <div style="font-size:10.5px;color:var(--ink4);margin-top:3px">Solo aplica al flujo de efectivo proyectado.</div>
       </div>
       <div class="field" style="margin-bottom:14px">
         <label>Plan de inversión / propósito (opcional — se incluye tal cual en el documento)</label>
@@ -1290,9 +1272,10 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
 <!-- ══ MIS FINANZAS PERSONAL ══ -->
 <div class="page" id="p-misfinanzas">
   <div class="ph">
-    <div><div class="pt">Mis Finanzas Personales</div><div class="ps">Presupuesto · gastos diarios · deudas</div></div>
+    <div><div class="pt">Mis Finanzas Personales</div><div class="ps">Presupuesto, deudas e independencia financiera · privado</div></div>
     <div id="pf-actions" style="display:flex;gap:8px"></div>
   </div>
+  <div id="pf-indep"></div>
   <div class="pf-hero">
     <div style="display:flex;justify-content:space-between;align-items:flex-start">
       <div><div class="pf-title">👤 Mis Finanzas</div><div class="pf-sub">Vista personal privada</div></div>
@@ -1308,7 +1291,7 @@ nav{background:var(--forest);position:fixed;top:0;left:0;bottom:0;width:270px;z-
     <button class="pf-tab active" onclick="pfTab('resumen',this)">📊 Resumen</button>
     <button class="pf-tab" onclick="pfTab('presupuesto',this)">🗓️ Presupuesto</button>
     <button class="pf-tab" onclick="pfTab('gastos',this)">💸 Mis Gastos</button>
-    <button class="pf-tab" onclick="pfTab('integracion',this)">🍍 Empresa</button>
+    <button class="pf-tab" id="pf-tab-indep" onclick="pfTab('integracion',this)">🍍 Independencia financiera</button>
     <button class="pf-tab" onclick="pfTab('deudas',this)">🏦 Deudas</button>
   </div>
   <div id="pft-resumen" class="pft"></div>
@@ -1466,7 +1449,7 @@ var SCRIPT_URL='https://script.google.com/macros/s/AKfycbwXcifOIRXjC3AHXnSNCQUfX
 // se compara contra version.json (el mismo sitio publicado) cada pocos
 // minutos; si detecta un número mayor, avisa con un botón para recargar.
 // Así Jonathan nunca se queda usando una versión vieja sin saberlo.
-var APP_VERSION='2026.12.26.2';
+var APP_VERSION='2026.12.26.3';
 document.addEventListener('DOMContentLoaded',function(){
   var v=document.getElementById('app-version');if(v)v.textContent='v'+APP_VERSION;
 });
@@ -1763,7 +1746,7 @@ function loadL(){
     // una deuda registrada horas antes había desaparecido.
     if(d.personal)APP.personal=d.personal;
     if(Array.isArray(d.papelera))APP.papelera=d.papelera;
-    APP.archivados=d.archivados||[];APP.listas=d.listas||{};APP.labores=d.labores||[];
+    APP.archivados=d.archivados||[];APP.listas=d.listas||{};APP.labores=d.labores||[];APP.inventario=d.inventario||[];
     if(Array.isArray(d.configExtra))APP.configExtra=d.configExtra;
     if(tcValido(d.tcPanel))ponerTC(d.tcPanel);
   }}catch(e){}
@@ -1814,6 +1797,8 @@ function pg(id,btn,skipHash){
   // Compatibilidad: los enlaces guardados a #mapa o #bloques ahora abren
   // Terreno en la sub-vista que corresponde.
   if(id==='mapa'||id==='bloques'||id==='forza'){TERRENO_VISTA=id;id='terreno';}
+  // La pestaña Finanzas se unió a Contabilidad (26/12/2026).
+  if(id==='finanzas'){id='asistente';btn=null;}
   document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
   document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
   document.getElementById('p-'+id).classList.add('active');
@@ -1841,7 +1826,6 @@ function repintar(){
   if(id==='mivista'){renderMiVista();}
   if(id==='misfinanzas'){renderMisFinanzas();}
   if(id==='movimientos'){poblarSelectProyectos();renderTx();}
-  if(id==='finanzas'){poblarSelectProyectos();renderFin();renderBalanceJorisu();}
   if(id==='asistente'&&window.renderAsistente){renderAsistente();}
   if(id==='portafolio'){renderPortafolio();renderArchivados();}
   if(id==='terreno'){terrenoVista(TERRENO_VISTA);}
@@ -1881,15 +1865,14 @@ var CATEGORIAS_COSTO=['Alquiler terreno','Preparación terreno','Compra semilla 
 function sugerenciaContable(){
   var el=document.getElementById('n-sugerencia');
   if(!el)return;
-  var cat=(document.getElementById('n-cat')||{}).value||'';
-  var notas=((document.getElementById('n-n')||{}).value||'')+' '+((document.getElementById('n-d')||{}).value||'');
-  var monto=parseFloat((document.getElementById('n-m')||{}).value)||0;
+  var v=function(i){return (document.getElementById(i)||{}).value||'';};
+  var cat=v('n-cat'),notas=v('n-n')+' '+v('n-d'),monto=parseFloat(v('n-m'))||0,crc=v('n-mon')==='CRC'?monto:monto*TC_MERCADO;
   var tipo=typeof TIPO!=='undefined'?TIPO:'Gasto';
   var notasBajo=notas.toLowerCase();
   var mensaje=null,esAlerta=false;
 
   if(cat==='Aporte de socios'){
-    mensaje='✅ Se clasifica como <b>Aporte de Capital</b> (Haber: Capital — aporte de socio), no como deuda de JORISU — aunque el origen del dinero sea un préstamo personal tuyo, eso queda en tus finanzas personales, no en las de la empresa.';
+    mensaje='';
   } else if(/pr[ée]stamo|deuda|cr[ée]dito|coopealianza|coopenae/.test(notasBajo)){
     mensaje='⚠ Mencionás un préstamo/deuda en la descripción o notas. Si esta plata es tuya (o de otro socio) para capitalizar el proyecto, la categoría debería ser <b>"Aporte de socios"</b>, no "'+(cat||'esta categoría')+'" — la deuda con el banco es personal, no de JORISU.';
     esAlerta=true;
@@ -1899,18 +1882,15 @@ function sugerenciaContable(){
   } else if(CATEGORIAS_COSTO.indexOf(cat)>-1&&tipo==='Ingreso'){
     mensaje='⚠ "'+cat+'" es una categoría de costo de producción — normalmente se registra como <b>Gasto</b>, no como Ingreso. Revisá el tipo antes de guardar.';
     esAlerta=true;
-  } else if(monto>5000&&!document.getElementById('n-proj').value){
-    mensaje='⚠ Es un monto alto ($'+monto.toLocaleString('en-US')+') sin proyecto vinculado — confirmá que esté bien clasificado antes de guardar.';
+  } else if(crc>2500000&&!v('n-proj')&&tipo!=='Aporte'){
+    mensaje='⚠ Es un monto alto ('+colones(crc)+') sin proyecto. Confirmá que esté bien antes de guardar.';
     esAlerta=true;
-  } else if(cat&&CATEGORIAS_COSTO.indexOf(cat)>-1){
-    mensaje='ℹ Se clasifica como <b>Actividad de Operación</b> (costo de producción) según la Sección 7 de la NIIF para las PYMES.';
-  } else if(cat==='Venta fruta'){
-    mensaje='ℹ Se clasifica como <b>Actividad de Operación</b> (cobro por venta de cosecha).';
   }
+  if(!esAlerta)mensaje=vistaAsiento({id:1,tipo:tipo,cat:cat,desc:v('n-d'),proveedor:v('n-p'),socio:v('n-s'),fecha:v('n-f')||isoLocal(),projId:parseInt(v('n-proj'))||null,sociedad:v('n-soc'),factura:v('n-fact').trim(),imp:parseFloat(v('n-iva'))||0,pago:tipo==='Aporte'?'':v('n-pago')},crc);
 
   if(!mensaje){el.style.display='none';return;}
   el.style.display='block';
-  el.style.background=esAlerta?'var(--terracota-soft,#f4e6e0)':'var(--tone-3,#e8f0e6)';
+  el.style.background=esAlerta?'var(--terracota-soft,#f4e6e0)':'var(--mist)';
   el.style.color=esAlerta?'#a34a2e':'#1a5c2e';
   el.style.border='1px solid '+(esAlerta?'#e0b8a8':'#c7d4c8');
   el.innerHTML=mensaje;
@@ -1931,6 +1911,8 @@ function selColor(c,el){
 }
 
 // ── SOCIOS ROWS ──
+// El presupuesto se escribe en dólares: abajo sale cuánto es en colones, para notar un monto en la moneda equivocada.
+function npInvEq(){var v=parseFloat(document.getElementById('np-inv').value)||0;document.getElementById('np-inv-eq').textContent=v?'= '+enCRC(v):'';}
 var socioCount=0;
 function addSocioRow(nombre,rol,pctG,aporte,color){
   socioCount++;
@@ -1940,8 +1922,8 @@ function addSocioRow(nombre,rol,pctG,aporte,color){
   div.id=id;
   div.innerHTML=
     '<div class="field"><label>Nombre</label><input type="text" class="fi" placeholder="Ej: Socio 1" value="'+(nombre||'')+'" oninput="calcPct()"></div>'+
-    '<div class="field"><label>% Ganancia</label><input type="number" class="fi" min="0" max="100" step="0.1" placeholder="0" value="'+(pctG||'')+'" oninput="calcPct()"></div>'+
-    '<div class="field"><label>Aporte USD</label><input type="number" class="fi" min="0" step="100" placeholder="0" value="'+(aporte||'')+'"></div>'+
+    '<div class="field"><label>% de utilidad</label><input type="number" class="fi" min="0" max="100" step="0.1" placeholder="0" value="'+(pctG||'')+'" oninput="calcPct()"></div>'+
+    '<div class="field"><label>Aporte previsto US$</label><input type="number" class="fi" min="0" step="100" placeholder="0" value="'+(aporte||'')+'"></div>'+
     '<button class="btn btn-danger btn-sm" style="margin-top:18px;padding:6px 8px" onclick="document.getElementById(\''+id+'\').remove();calcPct()">✕</button>';
   document.getElementById('socios-rows').appendChild(div);
   calcPct();
@@ -1986,7 +1968,7 @@ function precargarModeloCosto(){
   var ha=parseFloat(document.getElementById('np-ha').value)||1.5;
   if(!modelo){toast('⚠ Elegí un modelo primero',true);return;}
   if(modelo==='premium'){
-    document.getElementById('np-inv').value=Math.round(COSTO_HA_PREMIUM*ha);
+    document.getElementById('np-inv').value=Math.round(COSTO_HA_PREMIUM*ha);npInvEq();
     NP_PRESUPUESTO_PRECARGADO=null; // sin desglose conocido — se usa PRESUP_DEFAULT normal
     toast('✅ Inversión precargada ($'+COSTO_HA_PREMIUM+'/ha × '+ha+'ha). Sin desglose por categoría para este modelo.');
   } else {
@@ -1995,7 +1977,7 @@ function precargarModeloCosto(){
       var v=Math.round(COSTOS_HA_ECONOMICO[cat]*ha);
       pres[cat]=v;total+=v;
     });
-    document.getElementById('np-inv').value=total;
+    document.getElementById('np-inv').value=total;npInvEq();
     NP_PRESUPUESTO_PRECARGADO=pres;
     toast('✅ Inversión y presupuesto por categoría precargados ($'+Math.round(total/ha).toLocaleString('es-CR')+'/ha × '+ha+'ha)');
   }
@@ -2009,7 +1991,7 @@ function abrirNuevoProyecto(){
   document.getElementById('np-cultivo').value='Piña MD2 Extra Sweet';
   document.getElementById('np-ha').value='1.5';
   document.getElementById('np-plantas').value='65000';
-  document.getElementById('np-inv').value='';
+  document.getElementById('np-inv').value='';npInvEq();
   document.getElementById('np-ciclo').value='PC';
   document.getElementById('np-tipo-semilla').value='corona';
   document.getElementById('np-sociedad').value='JORISU S.R.L.';
@@ -2075,7 +2057,7 @@ function guardarProyecto(){
   if(!nombre){toast('⚠ El nombre es obligatorio',true);return;}
   if(socios.length===0){toast('⚠ Agregá al menos un participante',true);return;}
   var total=socios.reduce(function(s,x){return s+x.pctGanancia;},0);
-  if(Math.abs(total-100)>1){toast('⚠ El % de ganancia debe sumar 100%',true);return;}
+  if(Math.abs(total-100)>1){toast('⚠ El % de utilidad debe sumar 100%',true);return;}
 
   // El guardado reescribe la lista COMPLETA de proyectos en el Sheet, así que
   // primero se trae lo último (por si el otro socio creó/editó un proyecto
@@ -2120,7 +2102,7 @@ function svgDonutSocios(socios,ganN){
     '<svg viewBox="0 0 160 160" style="width:120px;height:120px;flex-shrink:0">'+
     '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--fog)" stroke-width="20"/>'+
     segs+
-    '<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="15" font-weight="500" fill="var(--ink)" font-family="Plus Jakarta Sans,sans-serif">$'+Math.round(ganN).toLocaleString('es-CR')+'</text>'+
+    '<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="13" font-weight="500" fill="var(--ink)" font-family="Plus Jakarta Sans,sans-serif">'+enCRC(ganN)+'</text>'+
     '<text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" font-size="8.5" fill="var(--ink4)" font-family="Plus Jakarta Sans,sans-serif">proyectado</text>'+
     '</svg></div>';
 }
@@ -2144,7 +2126,7 @@ function renderResumenEmpresa(){
   var sociedades=Array.from(new Set(APP.proyectos.map(function(p){return p.sociedad||'(sin sociedad asignada)';}))).sort();
   if(selSociedad){
     selSociedad.innerHTML='<option value="">Todas</option>'+sociedades.map(function(s){
-      return '<option value="'+esc(s)+'"'+(s===valorFiltro?' selected':'')+'>'+esc(s==='Johan'?'Otros socios':s)+'</option>';
+      return '<option value="'+esc(s)+'"'+(s===valorFiltro?' selected':'')+'>'+esc(s==='Johan'?'Otros socios':socNombre(s))+'</option>';
     }).join('');
     selSociedad.value=valorFiltro;
   }
@@ -2158,11 +2140,11 @@ function renderResumenEmpresa(){
     return s+(mio?Math.max(0,calcGanancia(p)*(mio.pctGanancia/100)):0);
   },0);
   document.getElementById('emp-stats').innerHTML=
-    '<div><div class="esv">'+proyectosFiltrados.length+'</div><div class="esl">Proyectos'+(valorFiltro?' ('+esc(valorFiltro)+')':'')+'</div></div>'+
+    '<div><div class="esv">'+proyectosFiltrados.length+'</div><div class="esl">Proyectos'+(valorFiltro?' ('+esc(socNombre(valorFiltro))+')':'')+'</div></div>'+
     '<div><div class="esv">'+totalHa.toFixed(1)+' ha</div><div class="esl">Hectáreas operativas</div></div>'+
-    '<div><div class="esv">$'+Math.round(totalInv).toLocaleString('es-CR')+'</div><div class="esl">Capital invertido</div></div>'+
-    '<div><div class="esv">~$'+Math.round(totalGanProy).toLocaleString('es-CR')+'</div><div class="esl">Ganancia total proy.</div></div>'+
-    '<div><div class="esv">~$'+Math.round(tuParteTotal).toLocaleString('es-CR')+'</div><div class="esl">Tu parte total</div></div>';
+    '<div><div class="esv">'+enCRC(totalInv)+'</div><div class="esl">Inversión presupuestada</div></div>'+
+    '<div><div class="esv">'+enCRC(totalGanProy)+'</div><div class="esl">Utilidad proyectada antes de renta</div></div>'+
+    '<div><div class="esv">'+enCRC(tuParteTotal)+'</div><div class="esl">Tu parte, antes de impuestos</div></div>';
 
   // Desglose fijo JORISU vs. Total general — SIEMPRE visible, sin importar el
   // filtro de arriba, porque Anyelo pidió distinguir claramente cuánto es de
@@ -2179,8 +2161,8 @@ function renderResumenEmpresa(){
     var hayNoTaggeados=noJorisuProys.some(function(p){return !p.sociedad;});
     elDesglose.innerHTML=
       '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15)">'+
-      '<div style="font-size:11px;color:rgba(255,255,255,.75)"><b style="color:#fff">Total general (todos los proyectos)</b> · '+APP.proyectos.length+' proy. · $'+Math.round(totalInvGeneral).toLocaleString('es-CR')+' invertido · ~$'+Math.round(totalGanGeneral).toLocaleString('es-CR')+' ganancia proy.</div>'+
-      '<div style="font-size:11px;color:rgba(255,255,255,.75)"><b style="color:#fff">Solo JORISU S.R.L.</b> · '+jorisuProys.length+' proy. · $'+Math.round(totalInvJorisu).toLocaleString('es-CR')+' invertido · ~$'+Math.round(totalGanJorisu).toLocaleString('es-CR')+' ganancia proy.</div>'+
+      '<div style="font-size:11px;color:rgba(255,255,255,.75)"><b style="color:#fff">Total general (todos los proyectos)</b> · '+APP.proyectos.length+' proy. · '+enCRC(totalInvGeneral)+' presupuestado · '+enCRC(totalGanGeneral)+' utilidad antes de renta</div>'+
+      '<div style="font-size:11px;color:rgba(255,255,255,.75)"><b style="color:#fff">Solo Inversiones JORISU</b> · '+jorisuProys.length+' proy. · '+enCRC(totalInvJorisu)+' presupuestado · '+enCRC(totalGanJorisu)+' utilidad antes de renta</div>'+
       '</div>'+
       (hayNoTaggeados?'<div style="font-size:10px;color:#ffe08a;margin-top:6px">⚠ Hay proyectos sin sociedad asignada — este desglose no es exacto hasta que edités cada proyecto y le pongas su sociedad ("JORISU S.R.L." o la que corresponda).</div>':'');
   }
@@ -2205,13 +2187,13 @@ function renderPortafolio(){
     var tuParte=mio?Math.max(0,gan*(mio.pctGanancia/100)):0;
     var gastoReal=APP.tx.filter(function(t){return t.projId===p.id&&t.tipo==='Gasto';}).reduce(function(s,t){return s+parseFloat(t.monto);},0);
     var ejec=p.inv>0?Math.round((gastoReal/p.inv)*100):0;
-    var ingReal=APP.tx.filter(function(t){return t.projId===p.id&&t.tipo==='Ingreso';}).reduce(function(s,t){return s+parseFloat(t.monto);},0);
+    var ingReal=realCRC(p.id,'Ingreso');
     var esReal=ingReal>0;
 
     h+='<div class="proj-wrap">';
     h+='<div class="proj-hd" style="background:linear-gradient(135deg,'+darken(p.color)+','+p.color+')">';
     h+='<div><div class="proj-title">🌿 '+esc(p.nombre)+'</div>';
-    h+='<div class="proj-sub">'+p.ha+' ha · '+esc(p.cultivo)+(p.ciclo==='PC'?(' · Semilla '+(p.tipoSemilla==='guia'?'guía/axilar':'corona')):'')+(p.siembra?' · Siembra: '+esc(fmtSiembraCorta(p.siembra)):'')+(p.sociedad?' · '+esc(p.sociedad):'')+'</div></div>';
+    h+='<div class="proj-sub">'+p.ha+' ha · '+esc(p.cultivo)+(p.ciclo==='PC'?(' · Semilla '+(p.tipoSemilla==='guia'?'guía/axilar':'corona')):'')+(p.siembra?' · Siembra: '+esc(fmtSiembraCorta(p.siembra)):'')+(p.sociedad?' · '+esc(socNombre(p.sociedad)):'')+'</div></div>';
     h+='<div class="proj-actions">';
     h+='<span class="act-badge '+(p.activo?'badge-activo':'badge-planeado')+'">'+(p.activo?p.ciclo+' · Activo':'Planeado')+'</span>';
     h+='<button onclick="editarProyecto('+p.id+')" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:600">✎ Editar</button>';
@@ -2222,10 +2204,10 @@ function renderPortafolio(){
     h+='<div style="padding:16px">';
     if(p.activo)h+=renderAlertasEstacionalidad(p);
     h+='<div class="g4">';
-    h+='<div class="kpi g"><div class="kl">Inversión</div><div class="kv">$'+p.inv.toLocaleString('es-CR',{minimumFractionDigits:0})+'</div><div class="ks">'+(p.inv===0?'<span style="color:var(--red)">⚠ sin inversión registrada</span>':'presupuestado')+'</div></div>';
-    h+='<div class="kpi s"><div class="kl">Ingreso bruto proy.</div><div class="kv" id="pk-ing-'+p.id+'">$'+Math.round(calcIngreso(p)).toLocaleString('es-CR')+'</div><div class="ks"><span class="badge-proy">proyectado</span>'+(esReal?' · real: $'+Math.round(ingReal).toLocaleString('es-CR'):'')+'</div></div>';
-    h+='<div class="kpi g"><div class="kl">Ganancia proy.</div><div class="kv" id="pk-gan-'+p.id+'">$'+Math.round(gan).toLocaleString('es-CR')+'</div><div class="ks"><span class="badge-proy">proyectado</span></div></div>';
-    h+='<div class="kpi p"><div class="kl">Tu parte</div><div class="kv" id="pk-mio-'+p.id+'">$'+Math.round(tuParte).toLocaleString('es-CR')+'</div><div class="ks"><span class="badge-proy">proyectado</span></div></div>';
+    h+='<div class="kpi g"><div class="kl">Inversión</div><div class="kv">'+enCRC(p.inv)+'</div><div class="ks">'+(p.inv===0?'<span style="color:var(--red)">⚠ sin inversión registrada</span>':'presupuestado · US$'+Math.round(p.inv).toLocaleString('es-CR'))+'</div></div>';
+    h+='<div class="kpi s"><div class="kl">Ingreso proyectado</div><div class="kv" id="pk-ing-'+p.id+'">'+enCRC(calcIngreso(p))+'</div><div class="ks"><span class="badge-proy">proyectado</span>'+(esReal?' · real: '+colones(ingReal):'')+'</div></div>';
+    h+='<div class="kpi g"><div class="kl">Utilidad antes de renta</div><div class="kv" id="pk-gan-'+p.id+'">'+enCRC(gan)+'</div><div class="ks"><span class="badge-proy">proyectado</span></div></div>';
+    h+='<div class="kpi p"><div class="kl">Tu parte, antes de impuestos</div><div class="kv" id="pk-mio-'+p.id+'">'+enCRC(tuParte)+'</div><div class="ks"><span class="badge-proy">proyectado</span></div></div>';
     h+='</div>';
 
     // Simulador compacto
@@ -2263,25 +2245,25 @@ function renderPortafolio(){
     h+='<div class="field"><label>Mortalidad %</label><input type="number" value="'+p.mort+'" min="0" max="20" step="1" class="fi" style="font-size:12px" oninput="APP.proyectos.find(function(x){return x.id==='+p.id+'}).mort=parseFloat(this.value)||5;saveL();refreshProyecto('+p.id+');syncProyectosASheetDebounced()"></div>';
     h+='</div>';
     var ton=p.ha*(p.rend||100)*(1-(p.mort||5)/100);
-    var ingB=calcIngreso(p);var ganN=calcGanancia(p);var roi=p.inv>0?Math.round((ganN/p.inv)*100):0;
+    var ingB=calcIngreso(p);var ganN=calcGanancia(p);var roi=ingB>ganN?Math.round(ganN/(ingB-ganN)*100):0;
     h+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">';
     h+='<div style="background:#fff;border:1px solid var(--border);border-radius:7px;padding:9px"><div style="font-size:9px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Producción</div><div style="font-size:16px;font-weight:500" id="pr-ton-'+p.id+'">'+ton.toFixed(1)+' ton</div></div>';
-    h+='<div style="background:#fff;border:1px solid var(--border);border-radius:7px;padding:9px"><div style="font-size:9px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Ingreso bruto</div><div style="font-size:16px;font-weight:500;color:var(--leaf2)" id="pr-ing-'+p.id+'">$'+Math.round(ingB).toLocaleString('es-CR')+'</div></div>';
-    h+='<div style="background:#fff;border:1px solid var(--border);border-radius:7px;padding:9px"><div style="font-size:9px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Ganancia neta</div><div style="font-size:16px;font-weight:500;color:var(--leaf)" id="pr-gan-'+p.id+'">$'+Math.round(ganN).toLocaleString('es-CR')+'</div></div>';
+    h+='<div style="background:#fff;border:1px solid var(--border);border-radius:7px;padding:9px"><div style="font-size:9px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Ingreso bruto</div><div style="font-size:16px;font-weight:500;color:var(--leaf2)" id="pr-ing-'+p.id+'">'+enCRC(ingB)+'</div></div>';
+    h+='<div style="background:#fff;border:1px solid var(--border);border-radius:7px;padding:9px"><div style="font-size:9px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Utilidad antes de renta</div><div style="font-size:16px;font-weight:500;color:var(--leaf)" id="pr-gan-'+p.id+'">'+enCRC(ganN)+'</div></div>';
     h+='<div style="background:#fff;border:1px solid var(--border);border-radius:7px;padding:9px"><div style="font-size:9px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">ROI</div><div style="font-size:16px;font-weight:500;color:var(--sky)" id="pr-roi-'+p.id+'">'+roi+'%</div></div>';
     h+='</div></div>';
 
     // Distribución socios
     h+='<div class="g2" style="margin-top:14px">';
-    h+='<div class="card" style="margin-bottom:0"><div class="ch"><div class="ct">Distribución ganancia</div><div class="ctag badge-proy">proyectado</div></div><div class="cb" id="dist-'+p.id+'">';
+    h+='<div class="card" style="margin-bottom:0"><div class="ch"><div class="ct">Distribución de utilidades</div><div class="ctag badge-proy">proyectado</div></div><div class="cb" id="dist-'+p.id+'">';
     h+=htmlDistribucion(p,ganN);
     h+='</div></div>';
-    h+='<div class="card" style="margin-bottom:0"><div class="ch"><div class="ct">Capital aportado</div><div class="ctag">$'+p.inv.toLocaleString('es-CR',{minimumFractionDigits:0})+'</div></div><div class="cb">';
+    h+='<div class="card" style="margin-bottom:0"><div class="ch"><div class="ct">Aportes previstos de los socios</div><div class="ctag">'+enCRC(p.inv)+'</div></div><div class="cb">';
     p.socios.forEach(function(s){
       var col=s.color||stringToColor(s.nombre);
       h+='<div class="dist-row"><div class="avatar" style="background:'+col+'">'+initials(s.nombre)+'</div>';
-      h+='<div class="di"><div class="dn">'+esc(s.nombre)+'</div><div class="dp">'+s.pctGanancia+'% ganancia</div></div>';
-      h+='<div class="dm"><div class="dmv" style="color:'+col+'">$'+(s.aporte||0).toLocaleString('es-CR')+'</div><div class="dms">aporte</div></div></div>';
+      h+='<div class="di"><div class="dn">'+esc(s.nombre)+'</div><div class="dp">'+s.pctGanancia+'% de la utilidad</div></div>';
+      h+='<div class="dm"><div class="dmv" style="color:'+col+'">'+enCRC(s.aporte)+'</div><div class="dms">previsto</div></div></div>';
     });
     h+='</div></div></div></div></div>';
   });
@@ -2293,25 +2275,25 @@ function htmlDistribucion(p,ganN){
     var m=Math.max(0,ganN*(s.pctGanancia/100));
     var col=TONE_PALETTE[si%TONE_PALETTE.length];
     return '<div class="dist-row"><div class="avatar" style="background:'+col+'">'+esc(initials(s.nombre))+'</div>'+
-      '<div class="di"><div class="dn">'+esc(s.nombre)+'</div><div class="dp">'+s.pctGanancia+'% ganancia'+(s.aporte>0?' · aportó $'+s.aporte.toLocaleString('es-CR'):'')+'</div></div>'+
-      '<div class="dm"><div class="dmv">$'+Math.round(m).toLocaleString('es-CR')+'</div><div class="dms">proyectado</div></div></div>';
-  }).join('');
+      '<div class="di"><div class="dn">'+esc(s.nombre)+'</div><div class="dp">'+s.pctGanancia+'% de la utilidad'+(s.aporte>0?' · aporte previsto '+enCRC(s.aporte):'')+'</div></div>'+
+      '<div class="dm"><div class="dmv">'+enCRC(m)+'</div><div class="dms">proyectado</div></div></div>';
+  }).join('')+(p.siembra&&ganN>0?'<div style="font-size:11px;color:var(--ink4);line-height:1.5;margin-top:10px">Antes de impuestos. La renta estimada de este proyecto es '+colones(rentaDe(p))+' y, al distribuir, a cada socio se le retiene el '+FIS.RETENCION*100+' %.</div>':'');
 }
 function refreshProyecto(pid){
   var p=APP.proyectos.find(function(x){return x.id===pid;});
   if(!p)return;
   var ton=p.ha*(p.rend||100)*(1-(p.mort||5)/100);
-  var ingB=calcIngreso(p);var ganN=calcGanancia(p);var roi=p.inv>0?Math.round((ganN/p.inv)*100):0;
+  var ingB=calcIngreso(p);var ganN=calcGanancia(p);var roi=ingB>ganN?Math.round(ganN/(ingB-ganN)*100):0;
   var te=document.getElementById('pr-ton-'+pid);if(te)te.textContent=ton.toFixed(1)+' ton';
-  var ie=document.getElementById('pr-ing-'+pid);if(ie)ie.textContent='$'+Math.round(ingB).toLocaleString('es-CR');
-  var ge=document.getElementById('pr-gan-'+pid);if(ge)ge.textContent='$'+Math.round(ganN).toLocaleString('es-CR');
+  var ie=document.getElementById('pr-ing-'+pid);if(ie)ie.textContent=enCRC(ingB);
+  var ge=document.getElementById('pr-gan-'+pid);if(ge)ge.textContent=enCRC(ganN);
   var re=document.getElementById('pr-roi-'+pid);if(re)re.textContent=roi+'%';
   var de=document.getElementById('dist-'+pid);
   if(de)de.innerHTML=htmlDistribucion(p,ganN);
   // Las tarjetas de arriba y el total de la empresa salen de la misma cuenta.
   var mio=socioUsuarioActual(p.socios);
   [['ing',ingB],['gan',ganN],['mio',mio?Math.max(0,ganN*(mio.pctGanancia/100)):0]].forEach(function(x){
-    var k=document.getElementById('pk-'+x[0]+'-'+pid);if(k)k.textContent='$'+Math.round(x[1]).toLocaleString('es-CR');
+    var k=document.getElementById('pk-'+x[0]+'-'+pid);if(k)k.textContent=enCRC(x[1]);
   });
   renderResumenEmpresa();
 }
@@ -2326,7 +2308,7 @@ function editarProyecto(pid){
   document.getElementById('np-cultivo').value=p.cultivo||'Piña MD2 Extra Sweet';
   document.getElementById('np-ha').value=p.ha;
   document.getElementById('np-plantas').value=p.plantas||65000;
-  document.getElementById('np-inv').value=p.inv;
+  document.getElementById('np-inv').value=p.inv;npInvEq();
   document.getElementById('np-ciclo').value=p.ciclo||'PC';
   document.getElementById('np-tipo-semilla').value=p.tipoSemilla||'corona';
   document.getElementById('np-sociedad').value=p.sociedad||'';
@@ -2400,7 +2382,11 @@ function calcIngreso(p){
   });
   return ing;
 }
-function calcGanancia(p){return calcIngreso(p)-p.inv;}
+// Costo del proyecto en US$: el presupuesto o, si ya se gastó más, lo gastado. Igual que en el Forecast.
+function costoProy(p){return Math.max(p.inv||0,realCRC(p.id,'Gasto')/TC_MERCADO);}
+function calcGanancia(p){return calcIngreso(p)-costoProy(p);}
+// Utilidad real en US$: lo vendido menos el costo. Cero mientras no haya ventas.
+function gananciaReal(p){var v=realCRC(p.id,'Ingreso');return v?v/TC_MERCADO-costoProy(p):0;}
 function darken(hex){return hex;}
 function initials(nombre){return nombre.split(' ').slice(0,2).map(function(w){return w[0];}).join('').toUpperCase();}
 var MESES_CORTOS=['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
@@ -2438,20 +2424,36 @@ function socNombre(v){var s=SOCIEDADES.find(function(x){return x.v===v;});return
 // Un proyecto puede no tener sociedad (Vasconia): ahí el movimiento queda "Sin
 // sociedad" hasta que se le ponga una de las dos.
 function socDe(t){
-  var p=APP.proyectos.find(function(x){return x.id===t.projId;});
+  var p=todosProy().find(function(x){return x.id===t.projId;});
   var v=t.sociedad||(p&&p.sociedad)||'';
   return socLista().indexOf(v)===-1?'':v;
 }
 function socLista(){return SOCIEDADES.map(function(x){return x.v;});}
+// «2.615.644,53» o «177 500» → número (la coma son céntimos, no miles).
+function numCR(v){return parseFloat(String(v).replace(/[^\d,]/g,'').replace(',','.'))||0;}
+// Colones con que se registró. Un monto en dólares usa el tipo de cambio de ese día, no el de hoy.
 function txCRC(t){
-  var m=/^\[₡([\d.,\s]+) @/.exec(t.notas||'');
-  return m?parseFloat(m[1].replace(/[^\d]/g,'')):(parseFloat(t.monto)||0)*TC_MERCADO;
+  var n=t.notas||'',m=/^\[₡([\d.,\s]+) @/.exec(n)||/^Depositado: ₡([\d.,\s]+)/.exec(n),d=!m&&/^\[US\$ @ ₡([\d.,]+)\/\$\]/.exec(n);
+  return m?numCR(m[1]):(parseFloat(t.monto)||0)*(d&&parseFloat(d[1].replace(',','.'))||TC_MERCADO);
 }
+// En Movimientos solo suman gastos e ingresos. Aportes, pagos de facturas a crédito,
+// distribuciones y ajustes viven en Contabilidad.
+function esOperativo(t){return t.tipo==='Gasto'||t.tipo==='Ingreso';}
+// Un período cerrado en Contabilidad → Libros no se toca. Devuelve la fecha del cierre.
+function cerradoEn(soc,fecha){
+  var f=isoLocal(fechaLocal(fecha)),c=((listas().cierres||{})[soc]||[]).filter(function(x){return !x.reab&&f<=x.hasta;})[0];
+  return c?c.hasta:'';
+}
+function avisoCerrado(h){return 'los libros están cerrados hasta el '+fmtFechaCorta(h)+'; anotalo con fecha posterior o reabrí el período en Contabilidad → Libros';}
 function colones(v){return (v<0?'−':'')+'₡'+Math.round(Math.abs(v)).toLocaleString('es-CR');}
+// La hoja guarda los proyectos en dólares; en pantalla van en colones, al tipo de cambio del panel.
+function enCRC(usd){return colones((parseFloat(usd)||0)*TC_MERCADO);}
+// Lo registrado de un proyecto, en los colones con que se anotó.
+function realCRC(pid,tipo){return APP.tx.reduce(function(x,t){return x+(t.projId===pid&&t.tipo===tipo?txCRC(t):0);},0);}
 function renderSociedades(){
   var sel=document.getElementById('fsoc'),val=sel.value,porSoc={};
   APP.tx.forEach(function(t){
-    if(t.tipo==='Aporte')return;
+    if(!esOperativo(t))return;
     var k=socDe(t),x=porSoc[k]||(porSoc[k]={entro:0,salio:0,n:0});
     x[t.tipo==='Ingreso'?'entro':'salio']+=txCRC(t);x.n++;
   });
@@ -2464,10 +2466,10 @@ function renderSociedades(){
     var x=porSoc[k]||{entro:0,salio:0,n:0},neto=x.entro-x.salio;
     return '<button type="button" class="soc-tile'+(sel.value===(k||'-')?' sel':'')+'" data-soc="'+esc(k||'-')+'" onclick="filtrarSoc(this.dataset.soc)">'+
       '<div class="soc-nombre">'+esc(socNombre(k))+' <span style="color:var(--ink4);font-weight:400;font-size:11px">· '+x.n+(x.n===1?' movimiento':' movimientos')+'</span></div>'+
-      '<div class="soc-lin"><span>Entró</span><b'+(x.entro?' class="entra"':'')+'>'+colones(x.entro)+'</b></div>'+
-      '<div class="soc-lin"><span>Salió</span><b'+(x.salio?' class="debe"':'')+'>'+colones(x.salio)+'</b></div>'+
-      '<div class="soc-lin total"><span>Resultado</span><b>'+colones(neto)+'</b></div></button>';
-  }).join('')+'</div><div class="bal-nota">Suma lo registrado acá en Movimientos. No incluye aportes de socios ni las facturas del correo.</div>';
+      '<div class="soc-lin"><span>Ingresos</span><b'+(x.entro?' class="entra"':'')+'>'+colones(x.entro)+'</b></div>'+
+      '<div class="soc-lin"><span>Gastos</span><b'+(x.salio?' class="debe"':'')+'>'+colones(x.salio)+'</b></div>'+
+      '<div class="soc-lin total"><span>Ingresos menos gastos</span><b>'+colones(neto)+'</b></div></button>';
+  }).join('')+'</div><div class="bal-nota">Suma lo registrado acá, sin los aportes de socios. La utilidad está en Contabilidad → Estados financieros: lo que se invierte en el cultivo no es pérdida.</div>';
 }
 function filtrarSoc(k){var s=document.getElementById('fsoc');s.value=s.value===k?'':k;renderTx();}
 
@@ -2504,6 +2506,7 @@ function cambiarListas(fn,msg){
       if(!Array.isArray(d.config))throw new Error('Config ilegible');
       var f=d.config.find(function(r){return r[0]==='listas';}),l=f&&f[1]?JSON.parse(f[1]):{};
       fn(l);
+      if(JSON.stringify(l).length>48000){toast('⚠ No se guardó: las listas llegaron al tamaño máximo de la hoja. Avisale a Claude.',true);return false;}
       var otras=d.config.filter(function(r){return r[0]!==''&&r[0]!=='listas';}).map(function(r){return [r[0],r[1]];});
       return apiPost({accion:'reemplazar_todo',hoja:'Config',filas:[['listas',JSON.stringify(l)]].concat(otras)}).then(function(res){
         if(!res||res.ok===false)throw new Error('no guardó');
@@ -2618,10 +2621,16 @@ function cosechaFijada(p){
 // Se guarda la versión nueva y la vieja queda en la Papelera (rastro contable).
 var EDITANDO_TX=null;
 function limpiarMov(){
-  ['n-d','n-p','n-m','n-n','n-fact','n-proj','n-soc'].forEach(function(id){document.getElementById(id).value='';});
-  actualizarEquivalenteMonto();
+  ['n-d','n-p','n-m','n-n','n-fact','n-proj','n-soc','n-iva','n-pago','n-vence'].forEach(function(id){document.getElementById(id).value='';});
+  actualizarEquivalenteMonto();pagoCambio();
 }
-function notaLimpia(t){return (t.notas||'').replace(/^\[₡[^\]]*\]\s*/,'');}
+function notaLimpia(t){return (t.notas||'').replace(/^\[(₡|US\$)[^\]]*\]\s*/,'');}
+function pagoCambio(){document.getElementById('n-vence-w').style.display=document.getElementById('n-pago').value==='credito'?'':'none';}
+// Factura con el IVA incluido en el total: total × tarifa ÷ (100 + tarifa).
+function ivaDe(t){
+  var m=parseFloat(document.getElementById('n-m').value)||0;if(!m){toast('⚠ Primero poné el monto',true);return;}
+  var c=document.getElementById('n-mon').value==='CRC'?m:m*TC_MERCADO;document.getElementById('n-iva').value=Math.round(c*t/(100+t)*100)/100;sugerenciaContable();
+}
 function editarTx(id){
   var t=APP.tx.find(function(x){return x.id===id;});if(!t)return;
   abrirMov();EDITANDO_TX=t;
@@ -2632,6 +2641,7 @@ function editarTx(id){
   var crc=/^\[₡/.test(t.notas||'')?txCRC(t):0;
   v('n-soc',socDe(t));poblarProyMov();poblarCats(t.cat);
   v('n-mon',crc?'CRC':'USD');v('n-m',crc||t.monto);v('n-f',isoLocal(t.fecha));v('n-d',t.desc);v('n-p',t.proveedor);v('n-fact',t.factura);
+  v('n-iva',t.imp||'');v('n-pago',t.pago);v('n-vence',t.vence);pagoCambio();
   v('n-c',t.cosecha);v('n-s',t.socio);v('n-n',notaLimpia(t));
   var pr=document.getElementById('n-proj');pr.value=t.projId||'';if(pr.selectedIndex<0)pr.value='';
   actualizarEquivalenteMonto();sugerenciaContable();
@@ -2654,9 +2664,17 @@ function abrirMov(){
   if(yo){if(!Array.from(quien.options).some(function(o){return o.value===yo;}))quien.add(new Option(yo,yo),0);quien.value=yo;}
   document.getElementById('n-mon').value='CRC';
   document.getElementById('n-f').value=isoLocal();
+  // Un gasto lo puede haber pagado un socio de su bolsillo: ahí es aporte, no salida del banco.
+  document.getElementById('n-pago').innerHTML='<option value="">De la cuenta de la sociedad</option><option value="credito">Todavía no: quedó a crédito</option>'+sociosDe().map(function(n){return '<option value="socio:'+esc(n)+'">Lo pagó '+esc(n)+' de su bolsillo</option>';}).join('');
+  pagoCambio();
   poblarProyMov();
   var m=document.getElementById('modal-mov');m.classList.add('open','guiado');
   guiaIr(1);
+}
+// Los socios de los proyectos activos; con sociedad, solo los de esa sociedad.
+function sociosDe(soc){
+  var n={};APP.proyectos.forEach(function(p){if(!soc||p.sociedad===soc)(p.socios||[]).forEach(function(s){if(s.nombre)n[s.nombre]=1;});});
+  return Object.keys(n).sort(function(a,b){return a.localeCompare(b,'es');});
 }
 function guiaModo(){
   document.getElementById('modal-mov').classList.toggle('guiado');
@@ -2691,9 +2709,10 @@ function guiaSigue(){
 function guiaFrase(){
   var v=function(id){return document.getElementById(id).value.trim();},pr=document.getElementById('n-proj');
   var monto=(v('n-mon')==='CRC'?'₡':'$')+(parseFloat(v('n-m'))||0).toLocaleString('es-CR');
-  document.getElementById('guia-frase').innerHTML='<b>'+(TIPO==='Ingreso'?'Entraron ':'Salieron ')+monto+'</b> en <b>'+esc(socNombre(v('n-soc')))+'</b> el '+fmtFechaCorta(v('n-f'))+
+  document.getElementById('guia-frase').innerHTML='<b>'+(TIPO==='Ingreso'?'Ingreso de ':'Gasto de ')+monto+'</b> en <b>'+esc(socNombre(v('n-soc')))+'</b> el '+fmtFechaCorta(v('n-f'))+
     (v('n-d')?', por '+esc(v('n-d')):'')+(v('n-p')?(TIPO==='Ingreso'?', de ':', a ')+esc(v('n-p')):'')+
-    (v('n-fact')?', factura '+esc(v('n-fact')):'')+(pr.value?', proyecto '+esc(pr.selectedOptions[0].textContent):'')+'.';
+    (v('n-fact')?', factura '+esc(v('n-fact')):'')+(v('n-pago')==='credito'?', a crédito':/^socio:/.test(v('n-pago'))?', lo pagó '+esc(v('n-pago').slice(6)):'')+(pr.value?', proyecto '+esc(pr.selectedOptions[0].textContent):'')+'.';
+  sugerenciaContable();
 }
 // Los proyectos de la sociedad elegida van primero; los demás siguen disponibles.
 function poblarProyMov(){
@@ -2708,13 +2727,9 @@ function poblarProyMov(){
 // ── MOVIMIENTOS ──
 function poblarSelectProyectos(){
   poblarProyMov();
-  ['mov-proj-filter','fin-proj-sel'].forEach(function(id){
-    var el=document.getElementById(id);if(!el)return;
-    var val=el.value;
-    el.innerHTML='<option value="">Todos los proyectos</option>';
-    APP.proyectos.forEach(function(p){el.innerHTML+='<option value="'+p.id+'">'+esc(p.nombre)+'</option>';});
-    if(val)el.value=val;
-  });
+  var el=document.getElementById('mov-proj-filter'),val=el.value;
+  el.innerHTML='<option value="">Todos los proyectos</option>'+APP.proyectos.map(function(p){return '<option value="'+p.id+'">'+esc(p.nombre)+'</option>';}).join('');
+  if(val)el.value=val;
 }
 
 // Si el movimiento se registró en colones, las notas empiezan con "[₡X @ ₡Y/$]".
@@ -2726,15 +2741,14 @@ function montoCRCoriginal(t){
   var notas=t.notas||'';
   var m=/₡([\d.,\s]+)/.exec(notas);
   if(!m)return null;
-  var n=parseFloat(m[1].replace(/[^\d]/g,''));
-  return isNaN(n)?null:n;
+  return numCR(m[1])||null;
 }
 function montoDualTexto(t){
   var s=t.tipo==='Gasto'?'-':'+';
   var usd=s+'$'+parseFloat(t.monto).toLocaleString('es-CR',{minimumFractionDigits:2});
   var m=/^\[₡([\d.,\s]+) @/.exec(t.notas||'');
   if(!m)return usd;
-  return '₡'+m[1].trim()+' <span style="opacity:.6;font-size:10px">('+usd+')</span>';
+  return '₡'+numCR(m[1]).toLocaleString('es-CR')+' <span style="opacity:.6;font-size:10px">('+usd+')</span>';
 }
 function sinTildes(v){return String(v==null?'':v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function renderTx(){
@@ -2747,12 +2761,14 @@ function renderTx(){
   // Los "Aporte" son personales (cuánto puso cada quien) — viven solo en Mi
   // Vista, nunca en el libro de Movimientos compartido.
   var lista=APP.tx.filter(function(t){
-    return t.tipo!=='Aporte'&&(!ft||t.tipo===ft)&&(!fc||t.cosecha===fc)&&(!fp||String(t.projId)===fp)&&(!fs||(socDe(t)||'-')===fs)&&
+    return esOperativo(t)&&(!ft||t.tipo===ft)&&(!fc||t.cosecha===fc)&&(!fp||String(t.projId)===fp)&&(!fs||(socDe(t)||'-')===fs)&&
       (!q||sinTildes([t.factura,socNombre(socDe(t)),t.desc,t.proveedor,t.cat,t.notas,t.monto].join(' ')).indexOf(q)!==-1);
   });
+  // Por fecha, lo más nuevo arriba (no por orden de registro: una factura vieja va en su lugar).
+  lista=lista.map(function(t){return [isoLocal(fechaLocal(t.fecha)),t];}).sort(function(a,b){return a[0]<b[0]?1:a[0]>b[0]?-1:b[1].id-a[1].id;}).map(function(x){return x[1];});
   renderKPIs();
-  var suma=lista.reduce(function(s,t){return s+(t.tipo==='Gasto'?-1:1)*(parseFloat(t.monto)||0);},0);
-  document.getElementById('tx-resumen').textContent=lista.length+(lista.length===1?' movimiento':' movimientos')+' · neto '+(suma<0?'−':'')+'$'+Math.round(Math.abs(suma)).toLocaleString('es-CR');
+  var tot=function(k){return lista.reduce(function(s,t){return s+(t.tipo===k?txCRC(t):0);},0);},ti=tot('Ingreso'),tg=tot('Gasto');
+  document.getElementById('tx-resumen').textContent=lista.length+(lista.length===1?' movimiento':' movimientos')+(ti?' · ingresos '+colones(ti):'')+(tg?' · gastos '+colones(tg):'');
   if(!lista.length){
     var hayFiltros=ft||fc||fp||fs||q;
     document.getElementById('tx-list').innerHTML=
@@ -2770,7 +2786,7 @@ function renderTx(){
     var pnombre=APP.proyectos.find(function(p){return p.id===t.projId;});
     h+='<div class="tx-row"><span class="tx-f">'+fmtFechaCorta(t.fecha)+'</span>';
     h+='<span class="txb '+cb+'">'+t.tipo+'</span>';
-    h+='<div><div class="tx-d">'+esc(t.desc)+'</div><div class="tx-s">'+[t.proveedor,pnombre&&pnombre.nombre,socNombre(socDe(t)),t.factura&&('Fact. '+t.factura)].filter(Boolean).map(esc).join(' · ')+(t.pend?' · <b style="color:var(--debe)">sin subir</b>':'')+'</div></div>';
+    h+='<div><div class="tx-d">'+esc(t.desc)+'</div><div class="tx-s">'+[t.proveedor,pnombre&&pnombre.nombre,socNombre(socDe(t)),t.factura&&('Fact. '+t.factura),t.pago==='credito'&&'a crédito'].filter(Boolean).map(esc).join(' · ')+(t.pend?' · <b style="color:var(--debe)">sin subir</b>':'')+'</div></div>';
     h+='<span style="font-size:11px;color:var(--ink3)">'+esc(t.cat)+'</span>';
     h+='<span style="font-size:10px;font-weight:500;font-family:JetBrains Mono,monospace;color:var(--ink4)">'+esc(t.cosecha)+'</span>';
     h+='<span class="tx-m '+cm+'">'+montoDualTexto(t)+'</span>';
@@ -2785,7 +2801,7 @@ function renderTx(){
 function eliminarTx(id){
   var t=APP.tx.find(function(x){return x.id===id;});
   if(!t)return;
-  if(!confirm('¿Mover este movimiento a la Papelera?\n\n'+fmtFechaCorta(t.fecha)+' · '+t.desc+' · $'+t.monto+'\n\nSe puede restaurar después desde "🗑 Papelera".'))return;
+  if(!confirm('¿Mover este movimiento a la Papelera?\n\n'+fmtFechaCorta(t.fecha)+' · '+t.desc+' · '+colones(txCRC(t))+'\n\nSe puede restaurar después desde "🗑 Papelera".'))return;
   moverAPapelera(t).then(function(r){
     toast(r.ok?'🗑 Movido a la Papelera':'⚠ No se borró ('+r.mensaje+'). Probá de nuevo con conexión.',!r.ok);
     repintar();
@@ -2793,8 +2809,19 @@ function eliminarTx(id){
 }
 // Marca el movimiento como borrado en Sheets y recién entonces lo saca de la
 // lista. Si Sheets no responde, el movimiento se queda donde estaba.
-function moverAPapelera(t){
+// Corregir crea un registro nuevo y manda el viejo a la Papelera. El nuevo dice a cuáles reemplaza
+// (columna 22), para que los pagos, la bodega y la vida útil que apuntaban al viejo lo sigan.
+function viejosDe(t){var m=/^reemplaza ([\d ]+)$/.exec(t.ref||'');return m?m[1].split(' '):[];}
+function reamarrar(){
+  var a={};APP.tx.forEach(function(t){viejosDe(t).forEach(function(i){a[i]=t.id;});});
+  APP.tx.concat(APP.inventario||[]).forEach(function(x){if(a[x.ref])x.ref=a[x.ref];});
+}
+function pagosDe(t){return APP.tx.filter(function(x){return (x.tipo==='Pago'||x.tipo==='Cobro')&&String(x.ref)===String(t.id);});}
+function moverAPapelera(t,corrige){
   if(SUBIENDO.has(t))return Promise.resolve({ok:false,mensaje:'se está subiendo, esperá un momento'});
+  var cer=cerradoEn(socDe(t),t.fecha);if(cer)return Promise.resolve({ok:false,mensaje:avisoCerrado(cer)});
+  if(!corrige&&pagosDe(t).length)return Promise.resolve({ok:false,mensaje:'tiene pagos registrados; quitalos primero en su ficha'});
+  if(!corrige&&(APP.inventario||[]).some(function(i){return i.ref&&String(i.ref)===String(t.id);}))return Promise.resolve({ok:false,mensaje:'lo que se compró está en bodega; quitá primero esa entrada en Operación → Inventario'});
   var quien=usuarioActual?usuarioActual.nombre:'';
   // Aunque esté pendiente se avisa a Sheets: pudo haber subido sin respuesta.
   var borrar=t.pend
@@ -2818,6 +2845,7 @@ function moverAPapelera(t){
 function restaurarTx(id){
   var t=(APP.papelera||[]).find(function(x){return x.id===id;});
   if(!t)return;
+  var cer=cerradoEn(socDe(t),t.fecha);if(cer){toast('⚠ No se restauró: '+avisoCerrado(cer),true);return;}
   apiPost({accion:'restaurar_fila',hoja:'Transacciones',id:id}).then(function(res){
     if(!res||res.ok===false){toast('⚠ No se pudo restaurar: '+((res&&res.mensaje)||'error de Sheets'),true);return;}
     t.eliminadoPor='';t.eliminadoEn='';
@@ -2833,7 +2861,8 @@ function abrirPapelera(){
   renderPapelera();
 }
 function renderPapelera(){
-  var lista=APP.papelera||[];
+  // Los aportes de cada socio solo los ve Anyelo, también en la papelera.
+  var lista=(APP.papelera||[]).filter(function(t){return soyAdmin()||(t.tipo!=='Aporte'&&t.tipo!=='Distribución');});
   var el=document.getElementById('papelera-list');
   if(!lista.length){el.innerHTML='<div style="padding:24px;text-align:center;color:var(--ink4)"><div style="font-size:24px;margin-bottom:6px">🗑</div><div style="font-size:13px;font-weight:600">La papelera está vacía</div></div>';return;}
   var h='';
@@ -2841,7 +2870,7 @@ function renderPapelera(){
     var fecha=t.eliminadoEn?new Date(t.eliminadoEn).toLocaleString('es-CR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
     h+='<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">';
     h+='<div style="flex:1"><div style="font-size:13px;font-weight:500">'+esc(t.desc)+'</div>';
-    h+='<div style="font-size:11px;color:var(--ink4)">'+fmtFechaCorta(t.fecha)+' · $'+parseFloat(t.monto).toLocaleString('es-CR')+' · borrado por '+esc(t.eliminadoPor||'?')+' el '+fecha+'</div></div>';
+    h+='<div style="font-size:11px;color:var(--ink4)">'+fmtFechaCorta(t.fecha)+' · '+colones(txCRC(t))+' · borrado por '+esc(t.eliminadoPor||'?')+' el '+fecha+'</div></div>';
     h+='<button class="btn btn-ghost btn-sm" onclick="restaurarTx('+t.id+')">↩ Restaurar</button>';
     h+='</div>';
   });
@@ -2853,113 +2882,11 @@ function renderKPIs(){
   var lista=APP.tx.filter(function(t){return!fp||String(t.projId)===fp;});
   var g=lista.filter(function(t){return t.tipo==='Gasto';});
   var i=lista.filter(function(t){return t.tipo==='Ingreso';});
-  var tg=g.reduce(function(s,t){return s+parseFloat(t.monto);},0);
-  var ti=i.reduce(function(s,t){return s+parseFloat(t.monto);},0);
-  document.getElementById('m-g').textContent='$'+tg.toLocaleString('es-CR',{minimumFractionDigits:0});
+  var tg=g.reduce(function(s,t){return s+txCRC(t);},0);
+  var ti=i.reduce(function(s,t){return s+txCRC(t);},0);
+  document.getElementById('m-g').textContent=colones(tg);
   document.getElementById('m-gn').textContent=g.length+' transacciones';
-  document.getElementById('m-i').textContent='$'+ti.toLocaleString('es-CR',{minimumFractionDigits:0});
-}
-
-// Gráfica de barras SVG: ingresos (verde) vs gastos (terracota) de los últimos 6 meses.
-function svgFlujoMensual(fp){
-  var MESES_CORTO=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
-  var hoy=new Date(),meses=[];
-  for(var i=5;i>=0;i--){meses.push(new Date(hoy.getFullYear(),hoy.getMonth()-i,1));}
-  var datos=meses.map(function(m){
-    var ing=0,gas=0;
-    APP.tx.forEach(function(t){
-      if(fp&&String(t.projId)!==fp)return;
-      var tf=fechaLocal(t.fecha);
-      if(tf.getFullYear()===m.getFullYear()&&tf.getMonth()===m.getMonth()){
-        if(t.tipo==='Ingreso')ing+=parseFloat(t.monto)||0;
-        if(t.tipo==='Gasto')gas+=parseFloat(t.monto)||0;
-      }
-    });
-    return {mes:m,ing:ing,gas:gas};
-  });
-  var max=Math.max.apply(null,datos.map(function(d){return Math.max(d.ing,d.gas);}).concat([1]));
-  var wStep=560/datos.length,barW=16,plotH=120,baseY=140;
-  var bars='';
-  datos.forEach(function(d,i){
-    var x=i*wStep+wStep/2-barW-2;
-    var hIng=max>0?(d.ing/max)*plotH:0,hGas=max>0?(d.gas/max)*plotH:0;
-    bars+='<rect x="'+x+'" y="'+(baseY-hIng)+'" width="'+barW+'" height="'+hIng+'" rx="3" fill="var(--leaf2)"/>';
-    bars+='<rect x="'+(x+barW+2)+'" y="'+(baseY-hGas)+'" width="'+barW+'" height="'+hGas+'" rx="3" fill="var(--terracota)"/>';
-    bars+='<text x="'+(x+barW+1)+'" y="'+(baseY+14)+'" font-size="10" fill="var(--ink4)" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif">'+MESES_CORTO[d.mes.getMonth()]+'</text>';
-  });
-  var totIng=datos.reduce(function(s,d){return s+d.ing;},0);
-  return '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">'+
-    '<div><div style="font-size:20px;font-weight:500;color:var(--ink)">$'+Math.round(totIng).toLocaleString('es-CR')+'</div><div style="font-size:11px;color:var(--ink4)">ingresos acumulados · 6 meses</div></div>'+
-    '<div style="display:flex;gap:12px;font-size:10.5px">'+
-    '<span style="display:flex;align-items:center;gap:5px;color:var(--ink3)"><span style="width:8px;height:8px;border-radius:50%;background:var(--leaf2);display:inline-block"></span>Ingresos</span>'+
-    '<span style="display:flex;align-items:center;gap:5px;color:var(--ink3)"><span style="width:8px;height:8px;border-radius:50%;background:var(--terracota);display:inline-block"></span>Gastos</span></div></div>'+
-    '<svg viewBox="0 0 560 165" style="width:100%;height:150px">'+
-    '<line x1="10" y1="140" x2="550" y2="140" stroke="var(--border)" stroke-width="1"/>'+
-    bars+'</svg>';
-}
-
-// Donut de gasto por categoría — parte de un todo, máximo 6 rebanadas + "Otros"
-// (más que eso, el ojo deja de distinguir ángulos). r=15.9 es el radio clásico
-// que hace que la circunferencia dé ≈100, así el % se usa directo como
-// stroke-dasharray sin convertir. Recibe el mismo objeto {categoria: monto}
-// que ya arma renderFin() para las barras de presupuesto — no duplica datos.
-var DONUT_COLORS=['#c1603f','#1a5c2e','#76c442','#f0a500','#0984e3','#6c5ce7'];
-function svgDonutGastos(cats){
-  var entries=Object.keys(cats).map(function(k){return {nombre:k,monto:cats[k]};}).filter(function(e){return e.monto>0;})
-    .sort(function(a,b){return b.monto-a.monto;});
-  var tot=entries.reduce(function(s,e){return s+e.monto;},0);
-  if(tot<=0)return '<div style="padding:20px;text-align:center;color:var(--ink4);font-size:12px">Sin gastos registrados todavía.</div>';
-  var top=entries.slice(0,6);
-  if(entries.length>6){
-    var restoMonto=entries.slice(6).reduce(function(s,e){return s+e.monto;},0);
-    top.push({nombre:'Otros',monto:restoMonto});
-  }
-  var offset=0,segs='';
-  top.forEach(function(e,i){
-    var pct=(e.monto/tot)*100;
-    var col=e.nombre==='Otros'?'#9aa89e':DONUT_COLORS[i%DONUT_COLORS.length];
-    segs+='<circle cx="21" cy="21" r="15.9" fill="transparent" stroke="'+col+'" stroke-width="6" stroke-dasharray="'+pct.toFixed(2)+' '+(100-pct).toFixed(2)+'" stroke-dashoffset="'+(-offset).toFixed(2)+'"/>';
-    offset+=pct;
-  });
-  var legend=top.map(function(e,i){
-    var col=e.nombre==='Otros'?'#9aa89e':DONUT_COLORS[i%DONUT_COLORS.length];
-    var pct=Math.round((e.monto/tot)*100);
-    return '<div class="donut-row"><span><span class="dot" style="background:'+col+'"></span>'+esc(e.nombre)+'</span><span class="donut-val">$'+Math.round(e.monto).toLocaleString('es-CR')+' · '+pct+'%</span></div>';
-  }).join('');
-  return '<div class="donut-wrap"><svg width="130" height="130" viewBox="0 0 42 42">'+
-    '<circle cx="21" cy="21" r="15.9" fill="transparent" stroke="var(--border)" stroke-width="6"/>'+segs+
-    '</svg><div class="donut-leg">'+legend+'</div></div>';
-}
-function renderFin(){
-  var fp=document.getElementById('fin-proj-sel').value;
-  document.getElementById('fin-flujo').innerHTML=svgFlujoMensual(fp);
-  var gts=APP.tx.filter(function(t){return t.tipo==='Gasto'&&(!fp||String(t.projId)===fp);});
-  var cats={};gts.forEach(function(t){cats[t.cat]=(cats[t.cat]||0)+parseFloat(t.monto);});
-  var tot=Object.values(cats).reduce(function(s,v){return s+v;},0);
-  document.getElementById('fin-donut-tag').textContent='$'+Math.round(tot).toLocaleString('es-CR');
-  document.getElementById('fin-donut').innerHTML=svgDonutGastos(cats);
-  document.getElementById('fin-tag').textContent='Total real: $'+tot.toLocaleString('es-CR',{minimumFractionDigits:0});
-  var proj=fp?APP.proyectos.find(function(p){return String(p.id)===fp;}):APP.proyectos[0];
-  if(!proj){document.getElementById('fin-bars').innerHTML='<p style="color:var(--ink4)">Seleccioná un proyecto.</p>';return;}
-  if(!proj.presupuesto)proj.presupuesto=JSON.parse(JSON.stringify(PRESUP_DEFAULT));
-  var presup=proj.presupuesto;var h='';
-  h+='<div style="font-size:10px;color:var(--ink4);margin-bottom:12px">Presupuesto de <b>'+esc(proj.nombre)+'</b> · editá el monto de cada meta, se guarda para vos y Jonathan.</div>';
-  var lineas=Object.keys(presup);
-  categorias().forEach(function(c){if(c.t==='Gasto'&&(cats[c.n]||!CATS_BASE.some(function(b){return b.n===c.n;}))&&lineas.indexOf(c.n)===-1)lineas.push(c.n);});
-  lineas.forEach(function(cat){
-    var real=cats[cat]||0;var pres=presup[cat]||0;
-    var pct=pres>0?Math.min(Math.round((real/pres)*100),130):0;
-    var col=pct>=85?'var(--terracota)':'var(--leaf2)';
-    h+='<div style="margin-bottom:15px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">';
-    h+='<span style="font-size:12px;font-weight:600;color:var(--ink2)">'+esc(cat)+'</span>';
-    h+='<span style="font-size:11px;font-family:JetBrains Mono,monospace;color:var(--ink3);display:flex;align-items:center;gap:4px">$'+real.toLocaleString('es-CR')+' / $'+
-      '<input type="number" value="'+pres+'" min="0" step="50" data-cat="'+esc(cat)+'" '+
-      'style="width:70px;border:1px solid var(--border);border-radius:4px;padding:1px 4px;font-family:JetBrains Mono,monospace;font-size:11px;background:var(--fog)" '+
-      'onchange="actualizarPresupuesto('+proj.id+',this.dataset.cat,this.value)">'+
-      ' <span style="color:'+col+';font-weight:500">('+pct+'%)</span></span></div>';
-    h+='<div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+col+';border-radius:4px;transition:width 1s ease"></div></div></div>';
-  });
-  document.getElementById('fin-bars').innerHTML=h;
+  document.getElementById('m-i').textContent=colones(ti);
 }
 
 // Lee una llave que Costa Piña no edita (jorisu_*, tipo_cambio_*) del cajón
@@ -2971,77 +2898,6 @@ function configExtraValor(key){
   var fila=APP.configExtra.find(function(r){return r[0]===key;});
   return fila?fila[1]:null;
 }
-// Balance general de JORISU como sociedad completa (no por proyecto/Corona):
-// - "Facturado (real)": gastos = facturas del correo (los escribe n8n en Config);
-//   ingresos = movimientos registrados acá bajo JORISU.
-// - "Proyectado": ingreso estimado (calcIngreso) de los proyectos cuya sociedad
-//   es JORISU. Corona 2 NO entra: es de Kendall y Jonathan (Anyelo, 26/12/2026).
-//   Por eso no se usan jorisu_ingresos/utilidad/impuesto de Config, que la suman.
-function renderBalanceJorisu(){
-  var card=document.getElementById('bal-jorisu-card');
-  if(!card)return;
-  var gastosCRC=parseFloat(configExtraValor('jorisu_gastos_total_crc'));
-  var gastosUSD=parseFloat(configExtraValor('jorisu_gastos_total_usd'));
-  var ventas=APP.tx.filter(function(t){return t.tipo==='Ingreso'&&esJorisu({sociedad:socDe(t)});});
-  var ingresosCRC=ventas.reduce(function(a,t){return a+txCRC(t);},0);
-  var ingresosUSD=ventas.reduce(function(a,t){return a+(parseFloat(t.monto)||0);},0);
-  var utilidadCRC=ingresosCRC-gastosCRC;
-  var impuestoCRC=Math.max(0,utilidadCRC)*0.10;
-  var facturas=configExtraValor('jorisu_facturas_cantidad');
-  var tc=parseFloat(configExtraValor('tipo_cambio_usd_crc'));
-  var tcFecha=configExtraValor('tipo_cambio_actualizado');
-  // Si la automatización todavía no ha corrido (o el dashboard es viejo y no
-  // tiene estas llaves), no mostrar una tarjeta de ceros engañosos.
-  if(isNaN(gastosCRC)){card.style.display='none';return;}
-  card.style.display='';
-  function crc(v){return isNaN(v)?'—':'₡'+Math.round(v).toLocaleString('es-CR');}
-  function usd(v){return isNaN(v)?'':'≈ $'+Math.round(v).toLocaleString('es-CR');}
-  var utilClase=isNaN(utilidadCRC)?'':(utilidadCRC>=0?'entra':'debe');
-  var h='<div class="bal-seccion">📋 Facturado (real)</div>';
-  h+='<div class="bal-grid">';
-  h+='<div class="bal-tile"><div class="bal-label">Gastos totales</div><div class="bal-value debe">'+crc(gastosCRC)+'</div><div class="bal-sub">'+usd(gastosUSD)+'</div></div>';
-  h+='<div class="bal-tile"><div class="bal-label">Ingresos</div><div class="bal-value'+(ingresosCRC>0?' entra':'')+'">'+crc(ingresosCRC)+'</div><div class="bal-sub">'+usd(ingresosUSD)+'</div></div>';
-  h+='<div class="bal-tile"><div class="bal-label">Utilidad</div><div class="bal-value'+(utilClase?' '+utilClase:'')+'">'+crc(utilidadCRC)+'</div></div>';
-  h+='<div class="bal-tile"><div class="bal-label">Impuesto</div><div class="bal-value">'+crc(impuestoCRC)+'</div><div class="bal-sub">10% aprox.</div></div>';
-  h+='</div>';
-
-  // ── Proyectado: mismo cálculo que Portafolio (calcIngreso), no lo que
-  // escribió n8n. Reacciona en vivo a ediciones de esos proyectos.
-  var tcUsado=!isNaN(tc)?tc:TC_MERCADO;
-  var proyectosIngreso=APP.proyectos.filter(esJorisu);
-  if(proyectosIngreso.length){
-    var ingresoProyUSD=proyectosIngreso.reduce(function(s,p){return s+calcIngreso(p);},0);
-    var ingresoProyCRC=ingresoProyUSD*tcUsado;
-    var gastosParaProy=isNaN(gastosCRC)?0:gastosCRC;
-    var utilidadProyCRC=ingresoProyCRC-gastosParaProy;
-    var impuestoProyCRC=Math.max(0,utilidadProyCRC)*0.10;
-    h+='<div class="bal-seccion">🔮 Proyectado <span class="badge-proy">según Portafolio</span></div>';
-    h+='<div class="bal-grid">';
-    h+='<div class="bal-tile"><div class="bal-label">Ingresos proyectados</div><div class="bal-value'+(ingresoProyCRC>0?' entra':'')+'">'+crc(ingresoProyCRC)+'</div><div class="bal-sub">'+usd(ingresoProyUSD)+'</div></div>';
-    h+='<div class="bal-tile"><div class="bal-label">Utilidad proyectada</div><div class="bal-value'+(utilidadProyCRC>=0?' entra':' debe')+'">'+crc(utilidadProyCRC)+'</div></div>';
-    h+='<div class="bal-tile"><div class="bal-label">Impuesto proyectado</div><div class="bal-value">'+crc(impuestoProyCRC)+'</div><div class="bal-sub">10% aprox.</div></div>';
-    h+='</div>';
-  }
-
-  var notaPartes=[];
-  if(facturas)notaPartes.push(facturas+' facturas de gasto acumuladas');
-  if(!isNaN(tc))notaPartes.push('tipo de cambio ₡'+tc.toLocaleString('es-CR')+' por $1'+(tcFecha?' ('+tcFecha+')':''));
-  notaPartes.push('lo proyectado usa el ingreso estimado de '+(proyectosIngreso.map(function(p){return esc(p.nombre);}).join(' y ')||'los proyectos de JORISU')+' en Portafolio (editalo ahí y este número cambia solo)');
-  notaPartes.push('cifras aproximadas: tipo de cambio del día (no histórico) e impuesto con 10% plano — el contador ajusta con datos oficiales');
-  h+='<div class="bal-nota">'+notaPartes.join(' · ')+'.</div>';
-  document.getElementById('bal-jorisu').innerHTML=h;
-  document.getElementById('bal-jorisu-fecha').textContent=tcFecha?'act. '+tcFecha:'sociedad completa';
-}
-function actualizarPresupuesto(projId,cat,valor){
-  var p=APP.proyectos.find(function(x){return x.id===projId;});
-  if(!p)return;
-  if(!p.presupuesto)p.presupuesto=JSON.parse(JSON.stringify(PRESUP_DEFAULT));
-  p.presupuesto[cat]=parseFloat(valor)||0;
-  saveL();
-  syncProyectosASheetDebounced();
-  renderFin();
-}
-
 // Registro rápido de "yo puse esta plata" desde Mi Vista — solo fecha + monto.
 // A diferencia de guardar() (modal general), acá no se pregunta proyecto, tipo
 // ni quién lo registra: ya se sabe por contexto (usuarioActual + la tarjeta del
@@ -3059,7 +2915,7 @@ function editarAporteRapido(projId,txId){
   var m=/₡([\d.,\s ]+)/.exec(t.notas||'');
   if(m){
     document.getElementById('apr-mon-'+projId).value='CRC';
-    document.getElementById('apr-m-'+projId).value=m[1].replace(/[^\d]/g,'');
+    document.getElementById('apr-m-'+projId).value=numCR(m[1]);
   } else {
     document.getElementById('apr-mon-'+projId).value='USD';
     document.getElementById('apr-m-'+projId).value=t.monto;
@@ -3074,12 +2930,13 @@ function registrarAporteRapido(projId){
   var mon=document.getElementById('apr-mon-'+projId).value; // 'USD' o 'CRC'
   var mIngresado=parseFloat(document.getElementById('apr-m-'+projId).value);
   if(!f||!mIngresado||mIngresado<=0){toast('⚠ Completá fecha y monto',true);return;}
+  var cer=cerradoEn(socDe({projId:projId}),f);if(cer){toast('⚠ No se guardó: '+avisoCerrado(cer),true);return;}
   var editandoId=APORTE_EDITANDO[projId];
   // Todo el dashboard trabaja internamente en USD (p.inv, ganancias, etc.),
   // así que un aporte en colones se convierte al guardar — pero se deja la nota
   // con el monto y tipo de cambio originales para que quede trazable.
   var m=mon==='CRC'?Math.round((mIngresado/TC_MERCADO)*100)/100:mIngresado;
-  var notaMoneda=mon==='CRC'?('[₡'+mIngresado.toLocaleString('es-CR')+' @ ₡'+TC_MERCADO+'/$]'):'';
+  var notaMoneda=mon==='CRC'?('[₡'+mIngresado.toLocaleString('es-CR')+' @ ₡'+TC_MERCADO+'/$]'):'[US$ @ ₡'+TC_MERCADO+'/$]';
   var p=APP.proyectos.find(function(x){return x.id===projId;});
   var tx={id:APP.nextId++,projId:projId,fecha:f,tipo:'Aporte',cat:'Capital',
     desc:'Aporte de capital',proveedor:'',socio:usuarioActual.nombre,
@@ -3134,15 +2991,27 @@ function guardar(){
   // mostrar SIEMPRE ambos montos (₡ y $) parseando esa nota.
   // Al corregir se respeta el tipo de cambio con que se guardó, no el de hoy.
   var viejo=EDITANDO_TX,tc=TC_MERCADO;
-  if(viejo&&/^\[₡/.test(viejo.notas||'')){
+  if(viejo&&/^\[(₡|US\$)/.test(viejo.notas||'')){
     var mt=/@ ₡([\d.,]+)\/\$/.exec(viejo.notas);if(mt)tc=parseFloat(mt[1].replace(',','.'))||tc;
   }
   var fact=document.getElementById('n-fact').value.trim(),prv=sinTildes(document.getElementById('n-p').value.trim());
   var rep=fact&&APP.tx.find(function(t){return t!==viejo&&sinTildes(t.factura)===sinTildes(fact)&&sinTildes(t.proveedor)===prv;});
+  var socN=socDe({sociedad:document.getElementById('n-soc').value,projId:pid?parseInt(pid):null}),cer=cerradoEn(socN,f)||(viejo?cerradoEn(socDe(viejo),viejo.fecha):'');
+  if(cer){toast('⚠ No se guardó: '+avisoCerrado(cer),true);return;}
+  // Una factura con pagos sigue siendo la misma: a crédito, de la misma sociedad y por lo menos por lo ya pagado.
+  var lig=viejo?pagosDe(viejo):[];
+  if(lig.length){
+    var abo=lig.reduce(function(s,x){return s+txCRC(x);},0),pri=lig.map(function(x){return isoLocal(x.fecha);}).sort()[0];
+    if(TIPO!==viejo.tipo||document.getElementById('n-pago').value!=='credito'||socN!==socDe(viejo)||f>pri||(mon==='CRC'?mIngresado:mIngresado*tc)<abo-.005){
+      toast('⚠ Ya tiene '+colones(abo)+' en pagos: debe seguir a crédito, en la misma sociedad, con fecha hasta el '+fmtFechaCorta(pri)+' y un total que los cubra',true);return;
+    }
+  }
   if(rep&&!confirm('Ya hay un movimiento con la factura '+fact+':\n\n'+fmtFechaCorta(rep.fecha)+' · '+rep.desc+' · '+colones(txCRC(rep))+'\n\n¿Guardar de todas formas?'))return;
   var m=mon==='CRC'?Math.round((mIngresado/tc)*100)/100:mIngresado;
   var notasUsuario=document.getElementById('n-n').value.trim();
-  var notaMoneda=mon==='CRC'?('₡'+mIngresado.toLocaleString('es-CR')+' @ ₡'+tc+'/$'):'';
+  var notaMoneda=mon==='CRC'?('₡'+mIngresado.toLocaleString('es-CR')+' @ ₡'+tc+'/$'):'US$ @ ₡'+tc+'/$';
+  var iva=Math.max(0,parseFloat(document.getElementById('n-iva').value)||0),pago=TIPO==='Aporte'?'':document.getElementById('n-pago').value;
+  if(iva>=(mon==='CRC'?mIngresado:mIngresado*tc)){toast('⚠ El IVA no puede ser mayor que el total de la factura',true);return;}
   var tx={id:APP.nextId++,projId:pid?parseInt(pid):null,fecha:f,tipo:TIPO,
     cat:document.getElementById('n-cat').value,desc:d,
     proveedor:document.getElementById('n-p').value.trim(),
@@ -3150,11 +3019,12 @@ function guardar(){
     cosecha:document.getElementById('n-c').value,
     monto:m,notas:(notaMoneda?'['+notaMoneda+'] ':'')+notasUsuario,
     sociedad:document.getElementById('n-soc').value,factura:document.getElementById('n-fact').value.trim(),
+    imp:iva,pago:pago,vence:pago==='credito'?document.getElementById('n-vence').value||f:'',ref:viejo?'reemplaza '+viejosDe(viejo).concat(viejo.id).join(' '):'',
     creadoPor:viejo?viejo.creadoPor:(usuarioActual?usuarioActual.nombre:'')};
   tx.sociedad=socDe(tx);
   var btn=document.getElementById('btn-sv');btn.disabled=true;btn.textContent='⏳ Guardando...';
   // Primero se manda la versión vieja a la Papelera; si eso falla, no se toca nada.
-  (viejo?moverAPapelera(viejo):Promise.resolve({ok:true})).then(function(q){
+  (viejo?moverAPapelera(viejo,true):Promise.resolve({ok:true})).then(function(q){
     if(!q.ok)return {cancelado:true,mensaje:q.mensaje};
     APP.tx.unshift(tx);return subirTx(tx);
   }).then(function(res){
@@ -3162,7 +3032,7 @@ function guardar(){
     if(res.ok)toast('✅ Guardado en Sheets · ID #'+tx.id);
     else toast('⚠ Quedó guardado en este equipo ('+res.mensaje+'). Se sube solo cuando se pueda.',true);
     cerrarModal('modal-mov');
-    EDITANDO_TX=null;limpiarMov();
+    EDITANDO_TX=null;limpiarMov();reamarrar();
     btn.disabled=false;btn.innerHTML='💾 Guardar en Sheets';
     repintar();
   });
@@ -3182,7 +3052,7 @@ function renderMiVista(){
   if(esAdmin&&elMV){
     initPersonal();
     var sbMV=APP.personal.salarioBruto||0;
-    elMV.textContent=sbMV>0?'$'+sbMV.toLocaleString('es-CR')+'/mes':'—';
+    elMV.textContent=sbMV>0?pfC(sbMV)+'/mes':'—';
   }
   var proyAnye=APP.proyectos.map(function(p){
     var s=socioUsuarioActual(p.socios);
@@ -3194,68 +3064,57 @@ function renderMiVista(){
   var totalProy=proyAnye.reduce(function(s,x){
     return s+Math.max(0,calcGanancia(x.proj)*(x.socio.pctGanancia/100));
   },0);
-  var totalReal=proyAnye.reduce(function(s,x){
-    var ingR=APP.tx.filter(function(t){return t.projId===x.proj.id&&t.tipo==='Ingreso';}).reduce(function(a,t){return a+parseFloat(t.monto);},0);
-    if(ingR===0)return s;
-    var ganR=ingR-x.proj.inv;
-    return s+Math.max(0,ganR*(x.socio.pctGanancia/100));
-  },0);
+  var totalReal=proyAnye.reduce(function(s,x){return s+Math.max(0,gananciaReal(x.proj)*(x.socio.pctGanancia/100));},0);
+  var totalNeto=proyAnye.reduce(function(s,x){return s+parteNeta(x.proj,x.socio.pctGanancia);},0);
   var totalCapital=proyAnye.reduce(function(s,x){return s+(x.socio.aporte||0);},0);
-  var mesesTotales=0;var ingTotales=0;
-  proyAnye.forEach(function(x){
-    var meses=calcMesesACosecha(x.proj);
-    if(meses>0)mesesTotales=Math.max(mesesTotales,meses);
-    ingTotales+=Math.max(0,calcGanancia(x.proj)*(x.socio.pctGanancia/100));
-  });
 
   document.getElementById('mv-stats').innerHTML=
     '<div><div class="mv-sv">'+proyAnye.length+'</div><div class="mv-sl">Proyectos con participación</div></div>'+
-    '<div><div class="mv-sv">$'+Math.round(totalCapital).toLocaleString('es-CR')+'</div><div class="mv-sl">Capital aportado total</div></div>'+
-    '<div><div class="mv-sv">~$'+Math.round(totalProy).toLocaleString('es-CR')+'</div><div class="mv-sl">Retorno esperado total <span style="opacity:.6">(según simulador)</span></div></div>'+
-    (totalReal>0?'<div><div class="mv-sv" style="color:var(--lime2)">$'+Math.round(totalReal).toLocaleString('es-CR')+'</div><div class="mv-sl">Retorno real registrado</div></div>':'')+
-    '<div><div class="mv-sv">'+Math.round((totalCapital>0?(totalProy/totalCapital)*100:0))+'%</div><div class="mv-sl">ROI proyectado total</div></div>';
+    '<div><div class="mv-sv">'+enCRC(totalCapital)+'</div><div class="mv-sl">Tu aporte previsto</div></div>'+
+    '<div><div class="mv-sv">'+enCRC(totalProy)+'</div><div class="mv-sl">Tu parte de la utilidad <span style="opacity:.6">(antes de impuestos)</span></div></div>'+
+    '<div><div class="mv-sv">'+colones(totalNeto)+'</div><div class="mv-sl">Lo que recibirías <span style="opacity:.6">(ya sin renta ni retención)</span></div></div>'+
+    (totalReal>0?'<div><div class="mv-sv" style="color:var(--lime2)">'+enCRC(totalReal)+'</div><div class="mv-sl">Tu parte real registrada</div></div>':'')+
+    '<div><div class="mv-sv">'+Math.round((totalCapital>0?(totalProy/totalCapital)*100:0))+'%</div><div class="mv-sl">Retorno sobre tu aporte previsto</div></div>';
 
   // Proyectos cards
   var h='';
   proyAnye.forEach(function(x){
     var p=x.proj;var s=x.socio;
     var gan=calcGanancia(p);var tuParte=Math.max(0,gan*(s.pctGanancia/100));
-    var ingR=APP.tx.filter(function(t){return t.projId===p.id&&t.tipo==='Ingreso';}).reduce(function(a,t){return a+parseFloat(t.monto);},0);
-    var esReal=ingR>0;
-    var ganR=esReal?(ingR-p.inv):0;
-    var tuParteReal=esReal?Math.max(0,ganR*(s.pctGanancia/100)):0;
+    var esReal=realCRC(p.id,'Ingreso')>0;
+    var tuParteReal=Math.max(0,gananciaReal(p)*(s.pctGanancia/100));
     var meses=calcMesesACosecha(p);
     var mesBadge=meses<=0?'<span class="mes-badge mes-ahora">✅ Cosecha llegó</span>':meses<=3?'<span class="mes-badge mes-cerca">⚠ '+meses+' meses</span>':'<span class="mes-badge mes-futuro">'+meses+' meses</span>';
-    var pct=p.inv>0?Math.min(Math.round((APP.tx.filter(function(t){return t.projId===p.id&&t.tipo==='Gasto';}).reduce(function(a,t){return a+parseFloat(t.monto);},0)/p.inv)*100),100):0;
+    var gastoR=realCRC(p.id,'Gasto'),pct=p.inv>0?Math.round(gastoR/(p.inv*TC_MERCADO)*100):0;
     h+='<div class="proj-row-anyelo">';
     h+='<div class="proj-row-hd">';
     h+='<div>';
     h+='<div style="font-size:13px;font-weight:500;color:var(--forest)">'+esc(p.nombre)+'</div>';
-    h+='<div style="font-size:11px;color:var(--ink4);margin-top:2px">'+p.ha+' ha · '+esc(p.cultivo)+' · Tu participación: <strong>'+s.pctGanancia+'%</strong> ganancia</div>';
+    h+='<div style="font-size:11px;color:var(--ink4);margin-top:2px">'+p.ha+' ha · '+esc(p.cultivo)+' · Tu participación: <strong>'+s.pctGanancia+'%</strong> de la utilidad</div>';
     h+='</div>';
     h+='<div style="text-align:right">'+mesBadge+'</div>';
     h+='</div>';
     h+='<div style="padding:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:11px">';
     // Tu aporte
     h+='<div style="background:var(--fog);border-radius:8px;padding:12px">';
-    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Tu aporte</div>';
-    h+='<div style="font-size:19px;font-weight:500;color:var(--c-anyelo)">$'+(s.aporte||0).toLocaleString('es-CR')+'</div>';
-    h+='<div style="font-size:10px;color:var(--ink4);margin-top:3px">'+(p.inv>0?Math.round((s.aporte/p.inv)*100):0)+'% del capital total</div></div>';
+    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Tu aporte previsto</div>';
+    h+='<div style="font-size:19px;font-weight:500;color:var(--c-anyelo)">'+enCRC(s.aporte)+'</div>';
+    h+='<div style="font-size:10px;color:var(--ink4);margin-top:3px">'+(p.inv>0?Math.round((s.aporte/p.inv)*100):0)+'% de la inversión presupuestada</div></div>';
     // Tu ganancia proyectada
     h+='<div style="background:var(--fog);border-radius:8px;padding:12px">';
-    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Ganancia proyectada</div>';
-    h+='<div style="font-size:19px;font-weight:500;color:var(--c-anyelo)">$'+Math.round(tuParte).toLocaleString('es-CR')+'</div>';
+    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Tu parte, antes de impuestos</div>';
+    h+='<div style="font-size:19px;font-weight:500;color:var(--c-anyelo)">'+enCRC(tuParte)+'</div>';
     h+='<div style="font-size:10px;margin-top:3px"><span class="badge-proy">proyectado</span></div></div>';
     // Real (si hay)
     h+='<div style="background:'+(esReal?'#e8f5eb':'var(--fog)')+';border-radius:8px;padding:12px;border:'+(esReal?'1px solid var(--mint)':'none')+'">';
-    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Ganancia real</div>';
-    h+='<div style="font-size:19px;font-weight:500;color:'+(esReal?'var(--leaf)':'var(--ink4)')+'">'+(esReal?'$'+Math.round(tuParteReal).toLocaleString('es-CR'):'— sin ingresos')+'</div>';
+    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Tu parte real</div>';
+    h+='<div style="font-size:19px;font-weight:500;color:'+(esReal?'var(--leaf)':'var(--ink4)')+'">'+(esReal?enCRC(tuParteReal):'— sin ingresos')+'</div>';
     h+='<div style="font-size:10px;margin-top:3px">'+(esReal?'<span class="badge-real">real</span>':'Registrá un ingreso')+'</div></div>';
     // ROI tu parte
     h+='<div style="background:var(--fog);border-radius:8px;padding:12px">';
-    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Tu ROI</div>';
+    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Tu retorno (ROI)</div>';
     h+='<div style="font-size:19px;font-weight:500;color:var(--sky)">'+(s.aporte>0?Math.round((tuParte/s.aporte)*100):0)+'%</div>';
-    h+='<div style="font-size:10px;color:var(--ink4);margin-top:3px">sobre tu capital</div></div>';
+    h+='<div style="font-size:10px;color:var(--ink4);margin-top:3px">sobre tu aporte previsto</div></div>';
     h+='</div>';
     // Barra progreso gasto vs presupuesto
     h+='<div style="padding:0 14px 14px">';
@@ -3263,60 +3122,38 @@ function renderMiVista(){
     h+='<span style="font-size:11px;color:var(--ink3)">Ejecución del presupuesto</span>';
     h+='<span style="font-size:11px;font-family:JetBrains Mono,monospace;color:var(--ink3);font-weight:500">'+pct+'%</span>';
     h+='</div>';
-    h+='<div class="timeline-bar"><div class="timeline-fill" style="width:'+pct+'%;background:'+(pct>100?'var(--red)':pct>70?'var(--sun)':'var(--c-anyelo)')+'"></div></div>';
+    h+='<div class="timeline-bar"><div class="timeline-fill" style="width:'+Math.min(100,pct)+'%;background:'+(pct>100?'var(--red)':pct>70?'var(--sun)':'var(--c-anyelo)')+'"></div></div>';
     h+='<div style="display:flex;justify-content:space-between;margin-top:3px">';
-    h+='<span style="font-size:10px;color:var(--ink4)">Gastado: $'+APP.tx.filter(function(t){return t.projId===p.id&&t.tipo==="Gasto";}).reduce(function(a,t){return a+parseFloat(t.monto);},0).toLocaleString("es-CR",{minimumFractionDigits:0})+'</span>';
-    h+='<span style="font-size:10px;color:var(--ink4)">Presupuesto: $'+p.inv.toLocaleString("es-CR",{minimumFractionDigits:0})+'</span>';
+    h+='<span style="font-size:10px;color:var(--ink4)">Gastado: '+colones(gastoR)+'</span>';
+    h+='<span style="font-size:10px;color:var(--ink4)">Presupuesto: '+enCRC(p.inv)+'</span>';
     h+='</div></div>';
-    // Tu inversión real (lo que vos realmente pusiste, registrado como movimientos
-    // tipo "Aporte") vs tu ganancia neta personal (tu parte de ingresos reales
-    // menos lo que realmente pusiste) — distinto del "aporte planeado" de arriba.
-    var misAportesTx=APP.tx.filter(function(t){return t.projId===p.id&&t.tipo==='Aporte'&&(t.socio||'').toLowerCase().includes(usuarioActual.id);});
-    var aporteReal=misAportesTx.reduce(function(a,t){return a+parseFloat(t.monto);},0);
-    // Total en colones = SUMA de los colones REALES depositados (fuente de verdad),
-    // no reconstruido desde el total USD. Para aportes hechos directo en dólares
-    // (sin nota de ₡), se usa el USD convertido al TC de referencia como aproximación.
-    var aporteRealCRC=misAportesTx.reduce(function(a,t){
-      var crc=montoCRCoriginal(t);
-      return a + (crc!==null ? crc : parseFloat(t.monto)*TC_MERCADO);
-    },0);
-    var gananciaNetaPersonal=esReal?(tuParteReal-aporteReal):0;
+    // Lo que ya pusiste, según tus movimientos de tipo Aporte. En colones y en dólares: pidió ver los dos.
+    var misAportes=APP.tx.filter(function(t){return t.projId===p.id&&t.tipo==='Aporte'&&(t.socio||'').toLowerCase().includes(usuarioActual.id);}).sort(function(a,b){return b.fecha.localeCompare(a.fecha);});
+    var puesto=suma(misAportes),puestoUSD=misAportes.reduce(function(a,t){return a+parseFloat(t.monto);},0);
     h+='<div style="padding:0 14px 14px">';
-    h+='<div class="sec" style="margin:4px 0 10px">Tu inversión real</div>';
-    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">';
+    h+='<div class="sec" style="margin:4px 0 10px">Lo que has aportado</div>';
     h+='<div style="background:var(--fog);border-radius:8px;padding:12px">';
-    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Has puesto (real)</div>';
-    h+='<div style="font-size:19px;font-weight:500;color:var(--c-anyelo)">$'+Math.round(aporteReal).toLocaleString('es-CR')+'</div>';
-    // También en colones, al tipo de cambio de referencia — para que Anyelo vea
-    // ambas monedas en el total, no solo dólares.
-    if(aporteReal>0)h+='<div style="font-size:13px;font-weight:500;color:var(--ink2);font-family:JetBrains Mono,monospace;margin-top:1px">= ₡'+Math.round(aporteRealCRC).toLocaleString('es-CR')+'</div>';
-    h+='<div style="font-size:10px;color:var(--ink4);margin-top:3px">'+(aporteReal>0?'según tus aportes registrados':'registrá tus aportes abajo')+'</div></div>';
-    h+='<div style="background:'+(esReal&&aporteReal>0?'#e8f5eb':'var(--fog)')+';border-radius:8px;padding:12px;border:'+(esReal&&aporteReal>0?'1px solid var(--mint)':'none')+'">';
-    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Ganancia neta personal</div>';
-    var textoGanNeta=!esReal?'— sin ingresos aún':(aporteReal<=0?'— falta registrar tu aporte':(gananciaNetaPersonal>=0?'+ $':'− $')+Math.round(Math.abs(gananciaNetaPersonal)).toLocaleString('es-CR'));
-    h+='<div style="font-size:19px;font-weight:500;color:'+(!esReal||aporteReal<=0?'var(--ink4)':gananciaNetaPersonal>=0?'var(--leaf)':'var(--terracota)')+'">'+textoGanNeta+'</div>';
-    h+='<div style="font-size:10px;color:var(--ink4);margin-top:3px">tu parte de ingresos reales, menos lo que pusiste</div></div>';
-    h+='</div>';
+    h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Aportado a la fecha</div>';
+    h+='<div style="font-size:19px;font-weight:500;color:var(--c-anyelo)">'+colones(puesto)+(puesto>0?' <span style="font-size:13px;color:var(--ink2)">= $'+Math.round(puestoUSD).toLocaleString('es-CR')+'</span>':'')+'</div>';
+    h+='<div style="font-size:10px;color:var(--ink4);margin-top:3px">'+(!puesto?'registrá tus aportes abajo':s.aporte>0?Math.round(puesto/(s.aporte*TC_MERCADO)*100)+' % de los '+enCRC(s.aporte)+' previstos':'según tus aportes registrados')+'</div></div>';
     // Registro rápido de aporte: solo fecha + monto — ya sabemos quién sos
     // (usuarioActual) y en qué proyecto estás, no hace falta preguntar nada más.
     h+='<div style="display:flex;gap:8px;align-items:end;margin-top:10px;flex-wrap:wrap">';
     h+='<div class="field" style="flex:1;min-width:120px"><label>Fecha</label><input type="date" class="fi" id="apr-f-'+p.id+'" value="'+isoLocal()+'"></div>';
-    h+='<div class="field" style="width:80px"><label>Moneda</label><select class="fi" id="apr-mon-'+p.id+'"><option value="USD">$ USD</option><option value="CRC">₡ CRC</option></select></div>';
+    h+='<div class="field" style="width:104px"><label>Moneda</label><select class="fi" id="apr-mon-'+p.id+'"><option value="CRC">₡ CRC</option><option value="USD">$ USD</option></select></div>';
     h+='<div class="field" style="flex:1;min-width:100px"><label>Monto</label><input type="number" class="fi" id="apr-m-'+p.id+'" placeholder="0.00" step="0.01" min="0"></div>';
     h+='<button class="btn btn-primary btn-sm" onclick="registrarAporteRapido('+p.id+')" id="apr-btn-'+p.id+'">💾 Registrar</button>';
     h+='</div>';
     // Lista de tus aportes ya registrados en este proyecto — con editar/eliminar,
     // para que no queden "invisibles" una vez guardados.
-    var misAportes=APP.tx.filter(function(t){return t.projId===p.id&&t.tipo==='Aporte'&&(t.socio||'').toLowerCase().includes(usuarioActual.id);}).sort(function(a,b){return b.fecha.localeCompare(a.fecha);});
     if(misAportes.length){
       h+='<div style="margin-top:12px">';
       misAportes.forEach(function(t){
-        var mCRC=/₡([\d.,\s]+)/.exec(t.notas||''); // soporta el formato viejo ("Depositado: ₡X...") y el nuevo ("[₡X @ ...")
         h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">';
         h+='<div><span style="font-size:12px;font-weight:600">'+fmtFechaCorta(t.fecha)+'</span></div>';
         h+='<div style="display:flex;gap:8px;align-items:center">';
         // Los dos montos siempre visibles con el mismo peso — nunca uno escondido.
-        if(mCRC)h+='<span style="font-size:13px;font-weight:500;color:var(--ink2);font-family:JetBrains Mono,monospace">₡'+mCRC[1].trim()+'</span><span style="color:var(--ink4)">≈</span>';
+        h+='<span style="font-size:13px;font-weight:500;color:var(--ink2);font-family:JetBrains Mono,monospace">'+colones(txCRC(t))+'</span><span style="color:var(--ink4)">≈</span>';
         h+='<span style="font-size:13px;font-weight:500;color:var(--c-anyelo);font-family:JetBrains Mono,monospace">$'+Math.round(t.monto).toLocaleString('es-CR')+'</span>';
         h+='<button onclick="editarAporteRapido('+p.id+','+t.id+')" title="Editar" style="background:none;border:none;cursor:pointer;font-size:13px;padding:2px 5px">✎</button>';
         h+='<button onclick="eliminarTx('+t.id+')" title="Eliminar" style="background:none;border:none;cursor:pointer;font-size:13px;padding:2px 5px">🗑</button>';
@@ -3339,13 +3176,12 @@ function renderMiVista(){
   proyAnye.forEach(function(x){
     var p=x.proj;var s=x.socio;
     var gan=calcGanancia(p);var tuProy=Math.max(0,gan*(s.pctGanancia/100));
-    var ingR=APP.tx.filter(function(t){return t.projId===p.id&&t.tipo==='Ingreso';}).reduce(function(a,t){return a+parseFloat(t.monto);},0);
-    var tuReal=ingR>0?Math.max(0,(ingR-p.inv)*(s.pctGanancia/100)):0;
+    var ingR=realCRC(p.id,'Ingreso'),tuReal=Math.max(0,gananciaReal(p)*(s.pctGanancia/100));
     var maxVal=Math.max(tuProy,tuReal,1);
     var pctProy=Math.round((tuProy/maxVal)*100);
     var pctReal=ingR>0?Math.round((tuReal/maxVal)*100):0;
     vsH+='<div class="vs-row">';
-    vsH+='<div class="vs-label">'+esc(p.nombre)+'<div style="font-size:10px;color:var(--ink4);font-weight:400">'+s.pctGanancia+'% de la ganancia</div></div>';
+    vsH+='<div class="vs-label">'+esc(p.nombre)+'<div style="font-size:10px;color:var(--ink4);font-weight:400">'+s.pctGanancia+'% de la utilidad</div></div>';
     vsH+='<div class="vs-bar-wrap">';
     vsH+='<div style="font-size:10px;color:var(--ink4);margin-bottom:3px">Proyectado</div>';
     vsH+='<div class="vs-bar-bg"><div class="vs-bar-proy" style="width:'+pctProy+'%"></div></div>';
@@ -3357,12 +3193,12 @@ function renderMiVista(){
     }
     vsH+='</div>';
     vsH+='<div class="vs-nums">';
-    vsH+='<div style="font-size:12px;font-weight:500;color:var(--c-anyelo)">$'+Math.round(tuProy).toLocaleString('es-CR')+'</div>';
+    vsH+='<div style="font-size:12px;font-weight:500;color:var(--c-anyelo)">'+enCRC(tuProy)+'</div>';
     vsH+='<div style="font-size:10px;color:var(--ink4)">proyectado</div>';
     if(ingR>0){
       var diff=tuReal-tuProy;
-      vsH+='<div style="font-size:12px;font-weight:500;color:'+(diff>=0?'var(--leaf)':'var(--red)')+';margin-top:4px">$'+Math.round(tuReal).toLocaleString('es-CR')+'</div>';
-      vsH+='<div style="font-size:10px;color:'+(diff>=0?'var(--leaf)':'var(--red)')+'">'+(diff>=0?'+':'')+'$'+Math.round(diff).toLocaleString('es-CR')+' real</div>';
+      vsH+='<div style="font-size:12px;font-weight:500;color:'+(diff>=0?'var(--leaf)':'var(--red)')+';margin-top:4px">'+enCRC(tuReal)+'</div>';
+      vsH+='<div style="font-size:10px;color:'+(diff>=0?'var(--leaf)':'var(--red)')+'">'+(diff>=0?'+':'')+enCRC(diff)+' real</div>';
     }
     vsH+='</div></div>';
   });
@@ -3473,6 +3309,7 @@ function calcAlertaPrecioBajo(p){
 //    confirmado por Jonathan.
 function calcAlertaFloracionNatural(p){
   if(!p.siembra||p.ciclo!=='PC'||p.tipoSemilla==='guia')return null;
+  if((listas().forzados||{})[p.id])return null; // ya se forzó
   var partes=p.siembra.split('-');
   var y=parseInt(partes[0]),m=parseInt(partes[1]);
   if(isNaN(y)||isNaN(m))return null;
@@ -3505,19 +3342,25 @@ function renderAlertasEstacionalidad(p){
 // u otros usos, no atado a ningún banco específico. Personalizable: quién
 // lo pide, con qué propósito, y si incluye egresos o solo ingresos.
 
+// Cada documento sale a nombre de UNA sociedad y solo con sus proyectos.
+var DOC_SOC={
+  'JORISU S.R.L.':{n:'Inversiones Jorisu S.R.L.',ced:'3-102-780078',giro:'Cultivo de piña (código 0122.3) · El Amparo, Los Chiles, Alajuela, Costa Rica',firma:'Anyelo Josué Hidalgo Brenes',cargo:'Gerente'},
+  '3-102-964020 S.R.L.':{n:'3-102-964020 S.R.L.',ced:'3-102-964020',giro:'Cultivo de piña · Costa Rica',firma:'Nombre y firma',cargo:'Representante legal'}
+};
 function renderDocProyectos(){
-  var el=document.getElementById('doc-proyectos');
-  if(!el)return;
-  if(!APP.proyectos.length){
-    el.innerHTML='<div style="font-size:12px;color:var(--ink4);padding:6px">No hay proyectos todavía.</div>';
-    return;
-  }
-  el.innerHTML=APP.proyectos.map(function(p){
-    return '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer">'+
-      '<input type="checkbox" class="doc-proj-check" value="'+p.id+'" checked>'+
+  var el=document.getElementById('doc-proyectos'),sel=document.getElementById('doc-soc');
+  if(!el||!sel)return;
+  var socs=SOCIEDADES.filter(function(x){return APP.proyectos.some(function(p){return p.sociedad===x.v;});}),val=sel.value;
+  sel.innerHTML=socs.map(function(x){return '<option value="'+esc(x.v)+'">'+esc(x.n)+'</option>';}).join('');
+  if(socs.some(function(x){return x.v===val;}))sel.value=val;
+  var no=Array.from(document.querySelectorAll('.doc-proj-check:not(:checked)')).map(function(c){return c.value;});
+  var suyos=APP.proyectos.filter(function(p){return p.sociedad&&p.sociedad===sel.value;});
+  el.innerHTML=suyos.length?suyos.map(function(p){
+    return '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink)">'+
+      '<input type="checkbox" class="doc-proj-check" value="'+p.id+'"'+(no.indexOf(String(p.id))===-1?' checked':'')+'>'+
       '<span>'+esc(p.nombre)+' <span style="color:var(--ink4)">· '+p.ha+' ha · '+(p.siembra?('siembra '+fmtSiembraCorta(p.siembra)):'sin fecha de siembra')+'</span></span>'+
       '</label>';
-  }).join('');
+  }).join(''):'<div style="font-size:12px;color:var(--ink4);padding:6px">Ningún proyecto tiene sociedad. Se la ponés en Portafolio → Editar.</div>';
 }
 
 // Distribuye egresos/ingreso de un proyecto en meses calendario reales (clave
@@ -3546,13 +3389,12 @@ function docFlujoMensualProyecto(p){
   var meses={};
   var fCosecha=calcFechaCosechaEstimada(p);
   var totalMesesCiclo=calcDuracionCicloMeses(p);
-  var egresoTotal=p.presupuesto?Object.keys(p.presupuesto).reduce(function(s,k){return s+(parseFloat(p.presupuesto[k])||0);},0):(p.inv||0);
-  if(!egresoTotal)egresoTotal=p.inv||0;
+  var egresoTotal=costoProy(p); // el mismo costo del Forecast
   var ingresoTotal=calcIngreso(p);
   if(!p.siembra||!fCosecha){
     // Sin fecha: todo el egreso/ingreso cae en el mes actual como aproximación.
     var claveHoy=fmtClaveMes(new Date());
-    meses[claveHoy]={pagos:egresoTotal,cobros:ingresoTotal,aportes:egresoTotal};
+    meses[claveHoy]={pagos:egresoTotal,cobros:ingresoTotal,aportes:egresoTotal,imp:0};
     return meses;
   }
   var partes=p.siembra.split('-');
@@ -3561,13 +3403,16 @@ function docFlujoMensualProyecto(p){
   for(var i=0;i<totalMesesCiclo;i++){
     var d=new Date(y,m+i,1);
     var clave=fmtClaveMes(d);
-    if(!meses[clave])meses[clave]={pagos:0,cobros:0,aportes:0};
+    if(!meses[clave])meses[clave]={pagos:0,cobros:0,aportes:0,imp:0};
     meses[clave].pagos+=egresoPorMes;
     meses[clave].aportes+=egresoPorMes;
   }
   var claveCosecha=fmtClaveMes(fCosecha);
-  if(!meses[claveCosecha])meses[claveCosecha]={pagos:0,cobros:0,aportes:0};
+  if(!meses[claveCosecha])meses[claveCosecha]={pagos:0,cobros:0,aportes:0,imp:0};
   meses[claveCosecha].cobros+=ingresoTotal;
+  // La renta de esa cosecha se paga en marzo del año siguiente.
+  var renta=rentaDe(p)/TC_MERCADO;
+  if(renta>0)meses[(fCosecha.getFullYear()+1)+'-03']={pagos:0,cobros:0,aportes:0,imp:renta};
   return meses;
 }
 function fmtClaveMes(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
@@ -3579,10 +3424,13 @@ function fmtTrimestreDesdeMes(clave){
 function generarDocumentoFinanciero(){
   var idsSel=Array.from(document.querySelectorAll('.doc-proj-check:checked')).map(function(c){return parseInt(c.value);});
   if(!idsSel.length){toast('⚠ Elegí al menos un proyecto',true);return;}
-  var proyectos=APP.proyectos.filter(function(p){return idsSel.includes(p.id);});
+  var S=DOC_SOC[document.getElementById('doc-soc').value],soc=document.getElementById('doc-soc').value;
+  var proyectos=APP.proyectos.filter(function(p){return idsSel.includes(p.id)&&p.sociedad===soc;});
+  if(!S||!proyectos.length){toast('⚠ Elegí la sociedad y al menos un proyecto de ella',true);return;}
+  var enUSD=document.getElementById('doc-mon').value==='USD',cam=enUSD?1:TC_MERCADO,sim=enUSD?'US$':'₡';
   var tipo=document.getElementById('doc-tipo').value; // 'completo' | 'ingresos'
-  var destinatario=(document.getElementById('doc-destinatario').value||'').trim();
-  var proposito=(document.getElementById('doc-proposito').value||'').trim();
+  var destinatario=esc((document.getElementById('doc-destinatario').value||'').trim());
+  var proposito=esc((document.getElementById('doc-proposito').value||'').trim());
   var saldoInicial=parseFloat(document.getElementById('doc-saldo-inicial').value)||0;
   var incluirEgresos=(tipo==='completo');
 
@@ -3591,10 +3439,9 @@ function generarDocumentoFinanciero(){
   proyectos.forEach(function(p){
     var fm=docFlujoMensualProyecto(p);
     Object.keys(fm).forEach(function(clave){
-      if(!mesesConsolidado[clave])mesesConsolidado[clave]={pagos:0,cobros:0,aportes:0};
-      mesesConsolidado[clave].pagos+=fm[clave].pagos;
-      mesesConsolidado[clave].cobros+=fm[clave].cobros;
-      mesesConsolidado[clave].aportes+=fm[clave].aportes;
+      if(!incluirEgresos&&!fm[clave].pagos&&!fm[clave].cobros)return; // el mes de la renta no va en «solo ingresos»
+      var c=mesesConsolidado[clave]||(mesesConsolidado[clave]={pagos:0,cobros:0,aportes:0,imp:0});
+      ['pagos','cobros','aportes','imp'].forEach(function(k){c[k]+=fm[clave][k]*cam;});
     });
   });
   var clavesMes=Object.keys(mesesConsolidado).sort();
@@ -3605,7 +3452,7 @@ function generarDocumentoFinanciero(){
   clavesMes.forEach(function(clave){
     var t=fmtTrimestreDesdeMes(clave);
     if(!trimestres[t.clave])trimestres[t.clave]={label:t.label,pagos:0,cobros:0,aportes:0};
-    trimestres[t.clave].pagos+=mesesConsolidado[clave].pagos;
+    trimestres[t.clave].pagos+=mesesConsolidado[clave].pagos+mesesConsolidado[clave].imp;
     trimestres[t.clave].cobros+=mesesConsolidado[clave].cobros;
     trimestres[t.clave].aportes+=mesesConsolidado[clave].aportes;
   });
@@ -3618,6 +3465,7 @@ function generarDocumentoFinanciero(){
     return {label:tr.label,pagos:tr.pagos,cobros:tr.cobros,aportes:tr.aportes,neto:neto,acumulado:acumulado};
   });
 
+  var totalImp=clavesMes.reduce(function(s,k){return s+mesesConsolidado[k].imp;},0);
   var totalPagos=filasTabla.reduce(function(s,f){return s+f.pagos;},0);
   var totalCobros=filasTabla.reduce(function(s,f){return s+f.cobros;},0);
   var totalAportes=filasTabla.reduce(function(s,f){return s+f.aportes;},0);
@@ -3629,7 +3477,7 @@ function generarDocumentoFinanciero(){
   var mesesTotales=clavesMes.length;
   var promedioMensualCobros=totalCobros/Math.max(1,mesesTotales);
 
-  var fmt=function(n){return (n<0?'(':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US')+(n<0?')':'');};
+  var fmt=function(n){return (n<0?'(':'')+sim+Math.round(Math.abs(n)).toLocaleString('es-CR')+(n<0?')':'');};
   var fmt0=function(n){return n===0?'—':fmt(n);};
 
   var headCols=incluirEgresos?
@@ -3649,15 +3497,15 @@ function generarDocumentoFinanciero(){
   var descProyectos=proyectos.map(function(p){
     var fCosecha=calcFechaCosechaEstimada(p);
     var fCosechaTxt=fCosecha?(MESES_CORTOS[fCosecha.getMonth()]+'. '+fCosecha.getFullYear()):'sin definir';
-    return '<p><b>'+esc(p.nombre)+'</b> — '+p.ha+' ha, cultivo de '+p.cultivo+'. '+(p.siembra?('Siembra: '+fmtSiembraCorta(p.siembra)+'. '):'')+
-      'Cosecha estimada: '+fCosechaTxt+'. Inversión proyectada del ciclo: <b>$'+Math.round(p.inv).toLocaleString('en-US')+'</b>. '+
-      'Ingreso proyectado por cosecha: <b>$'+Math.round(calcIngreso(p)).toLocaleString('en-US')+'</b>.</p>';
+    return '<p><b>'+esc(p.nombre)+'</b> — '+p.ha+' ha, cultivo de '+esc(p.cultivo)+'. '+(p.siembra?('Siembra: '+fmtSiembraCorta(p.siembra)+'. '):'')+
+      'Cosecha estimada: '+fCosechaTxt+'. Inversión proyectada del ciclo: <b>'+fmt(costoProy(p)*cam)+'</b>. '+
+      'Ingreso proyectado por cosecha: <b>'+fmt(calcIngreso(p)*cam)+'</b>.</p>';
   }).join('');
 
   var hoy=new Date();
   var hoyTxt=MESES_CORTOS[hoy.getMonth()]+'. '+hoy.getFullYear();
   var tituloDoc=incluirEgresos?'Estado de Flujos de Efectivo Proyectado':'Proyección de Ingresos';
-  var nombresProyectos=proyectos.map(function(p){return p.nombre;}).join(', ');
+  var nombresProyectos=proyectos.map(function(p){return esc(p.nombre);}).join(', ');
   var claveIni=clavesMes[0],claveFin=clavesMes[clavesMes.length-1];
   var periodoTxt=fmtSiembraCorta(claveIni)+' – '+fmtSiembraCorta(claveFin);
 
@@ -3670,17 +3518,18 @@ function generarDocumentoFinanciero(){
 
   var notaNormativa=incluirEgresos?
     ('<div class="block"><h2 class="section">Marco de referencia</h2>'+
-    '<p>Este documento presenta la información siguiendo la estructura de clasificación en actividades de operación, inversión y financiamiento establecida en la <b>Sección 7 "Estado de Flujos de Efectivo" de la NIIF para las Pequeñas y Medianas Entidades</b> (adoptada en Costa Rica por el Colegio de Contadores Públicos de Costa Rica, con base en el Decreto Ejecutivo N.º 30410-H), consistente con los principios de la <b>NIC 7 / IAS 7 "Estado de Flujos de Efectivo"</b> emitida por el IASB. Se utiliza el <b>método directo</b> de presentación (cobros y pagos brutos por categoría).</p>'+
+    '<p>Este documento presenta la información siguiendo la estructura de clasificación en actividades de operación, inversión y financiamiento establecida en la <b>Sección 7 "Estado de Flujos de Efectivo" de la NIIF para las Pequeñas y Medianas Entidades</b> (adoptada en el país por el Colegio de Contadores Públicos de Costa Rica), consistente con los principios de la <b>NIC 7 / IAS 7 "Estado de Flujos de Efectivo"</b> emitida por el IASB. Se utiliza el <b>método directo</b> de presentación (cobros y pagos brutos por categoría).</p>'+
     '<p><b>Este es un documento de proyección financiera preparado por la administración de la empresa, no un estado financiero histórico auditado ni sujeto a los requerimientos de revelación de un juego completo de estados financieros.</b> Se emite exclusivamente como herramienta de planificación y como soporte informativo para gestiones de financiamiento, y está sujeto a los supuestos descritos en la sección de antecedentes.</p></div>'):'';
 
   var estadoHtml=incluirEgresos?(
     '<div class="statement">'+
     '<div class="stmt-row stmt-h"><span>I. FLUJOS DE EFECTIVO POR ACTIVIDADES DE OPERACIÓN</span><span></span></div>'+
     '<div class="stmt-row"><span>Cobros por venta de cosecha</span><span>'+fmt(totalCobros)+'</span></div>'+
-    '<div class="stmt-row"><span>Pagos por costos de producción</span><span>'+fmt(-totalPagos)+'</span></div>'+
+    '<div class="stmt-row"><span>Pagos por costos de producción</span><span>'+fmt(totalImp-totalPagos)+'</span></div>'+
+    (totalImp?'<div class="stmt-row"><span>Impuesto sobre la renta estimado</span><span>'+fmt(-totalImp)+'</span></div>':'')+
     '<div class="stmt-row stmt-sub"><span>Efectivo neto '+(netoOperacion>=0?'provisto por':'usado en')+' actividades de operación</span><span>'+fmt(netoOperacion)+'</span></div>'+
     '<div class="stmt-row stmt-h"><span>II. FLUJOS DE EFECTIVO POR ACTIVIDADES DE INVERSIÓN</span><span></span></div>'+
-    '<div class="stmt-row stmt-note"><span>No se identifican flujos de inversión en el período — el terreno se opera bajo arrendamiento (ver antecedentes), sin adquisición de activos fijos.</span><span></span></div>'+
+    '<div class="stmt-row stmt-note"><span>No se proyecta comprar terreno, maquinaria ni otros activos fijos en el período.</span><span></span></div>'+
     '<div class="stmt-row stmt-sub"><span>Efectivo neto de actividades de inversión</span><span>'+fmt(0)+'</span></div>'+
     '<div class="stmt-row stmt-h"><span>III. FLUJOS DE EFECTIVO POR ACTIVIDADES DE FINANCIAMIENTO</span><span></span></div>'+
     '<div class="stmt-row"><span>Aportes de capital de los socios</span><span>'+fmt(totalAportes)+'</span></div>'+
@@ -3736,9 +3585,9 @@ function generarDocumentoFinanciero(){
     '</style>'+
     '<div class="doc-toolbar"><button onclick="window.print()">🖨️ Descargar PDF</button><button onclick="window.opener&&window.opener.descargarDocWord(window)">📄 Descargar Word</button><span class="hint">En PDF, elegí “Guardar como PDF” como destino</span></div>'+
     '<div class="sheet">'+
-    '<div class="letterhead"><div class="co">Inversiones Jorisu S.R.L.</div><div class="meta">Cédula jurídica 3-102-780078 · Cultivo de piña (código 0122.3) · El Amparo, Los Chiles, Alajuela, Costa Rica</div></div>'+
+    '<div class="letterhead"><div class="co">'+S.n+'</div><div class="meta">Cédula jurídica '+S.ced+' · '+S.giro+'</div></div>'+
     '<div class="doc-title"><h1>'+tituloDoc+'</h1><div class="subtitle">'+nombresProyectos+(destinatario?' · Para: '+destinatario:'')+'</div>'+
-    '<div class="period">Período proyectado: '+periodoTxt+' · Expresado en dólares de los Estados Unidos de América (US$) · Documento generado: '+hoyTxt+'</div>'+
+    '<div class="period">Período proyectado: '+periodoTxt+' · Expresado en '+(enUSD?'dólares de los Estados Unidos de América (US$)':'colones costarricenses (₡)')+', a ₡'+TC_MERCADO+' por dólar · Documento generado: '+hoyTxt+'</div>'+
     '<div class="unaudited">Cifras proyectadas — sin auditar · preparado por la administración</div></div><hr class="thin">'+
     '<div class="block"><h2 class="section">'+secDesc+'. Antecedentes de los proyectos</h2>'+descProyectos+'</div>'+
     (secProp?('<div class="block"><h2 class="section">'+secProp+'. Propósito / plan de inversión</h2><p>'+proposito.replace(/\n/g,'<br>')+'</p></div>'):'')+
@@ -3747,10 +3596,10 @@ function generarDocumentoFinanciero(){
     '<div class="block"><h2 class="section">'+secAnexo+'. Anexo — detalle trimestral estimado (no forma parte del estado formal)</h2>'+
     '<div class="table-wrap"><table><thead><tr><th style="text-align:left">Trimestre</th>'+headCols+'</tr></thead><tbody>'+filaHtml+
     '<tr class="total"><th>Total del período</th>'+totalCols+'</tr></tbody></table></div>'+
-    '<p class="table-footnote">Cifras en US$. Los montos entre paréntesis representan salidas de efectivo. Filas resaltadas = trimestre de cosecha. Cobro promedio: US$'+Math.round(promedioMensualCobros).toLocaleString('en-US')+'/mes sobre '+mesesTotales+' meses — el flujo real no es uniforme, se concentra en el/los mes(es) de cosecha.</p></div>'+
-    '<div class="sign-block"><div class="sign-line"><div class="name">Anyelo Josué Hidalgo Brenes</div><div class="role">Gerente — Inversiones Jorisu S.R.L.</div></div>'+
+    '<p class="table-footnote">Cifras en '+sim+'. '+(totalImp?'Los pagos de operación incluyen el impuesto sobre la renta estimado, que se paga en marzo del año siguiente a la cosecha. ':'')+'Los montos entre paréntesis representan salidas de efectivo. Filas resaltadas = trimestre de cosecha. Cobro promedio: '+fmt(promedioMensualCobros)+'/mes sobre '+mesesTotales+' meses — el flujo real no es uniforme, se concentra en el/los mes(es) de cosecha.</p></div>'+
+    '<div class="sign-block"><div class="sign-line"><div class="name">'+S.firma+'</div><div class="role">'+S.cargo+' — '+S.n+'</div></div>'+
     '<div class="sign-line"><div class="name">Fecha</div><div class="role">&nbsp;</div></div></div>'+
-    '<div class="doc-footer"><span>Inversiones Jorisu S.R.L. — Cédula jurídica 3-102-780078</span><span>Generado automáticamente desde Costa Piña</span></div>'+
+    '<div class="doc-footer"><span>'+S.n+' — Cédula jurídica '+S.ced+'</span><span>Generado automáticamente desde Costa Piña</span></div>'+
     '</div>';
 
   var win=window.open('','_blank');
@@ -3795,7 +3644,7 @@ function renderCalendarioIngresos(proyAnye){
     .sort(function(a,b){return a.fecha-b.fecha;});
 
   if(!eventos.length){
-    elCal.innerHTML='<div style="padding:20px;text-align:center;color:var(--ink4);font-size:12px">Agregá fecha de siembra a tus proyectos para ver cuándo cae tu ganancia estimada.</div>';
+    elCal.innerHTML='<div style="padding:20px;text-align:center;color:var(--ink4);font-size:12px">Agregá fecha de siembra a tus proyectos para ver cuándo recibirías tu parte.</div>';
     elAnual.innerHTML='';
     return;
   }
@@ -3848,10 +3697,10 @@ function pintarCalendarioAnio(){
     var alturaBarra=totalMes>0?Math.max(18,Math.round((totalMes/maxMonto)*54)):0;
     h+='<div style="text-align:center">';
     h+='<div style="height:58px;display:flex;align-items:flex-end;justify-content:center">';
-    if(totalMes>0)h+='<div title="'+evsMes.map(function(e){return esc(e.nombre)+': $'+Math.round(e.monto).toLocaleString('es-CR');}).join(' · ')+'" style="width:22px;height:'+alturaBarra+'px;background:var(--c-anyelo);border-radius:4px 4px 0 0"></div>';
+    if(totalMes>0)h+='<div title="'+evsMes.map(function(e){return esc(e.nombre)+': '+enCRC(e.monto);}).join(' · ')+'" style="width:22px;height:'+alturaBarra+'px;background:var(--c-anyelo);border-radius:4px 4px 0 0"></div>';
     h+='</div>';
     h+='<div style="font-size:9px;margin-top:3px;font-weight:'+(totalMes>0?'700':'400')+';color:'+(totalMes>0?'var(--c-anyelo)':'var(--ink4)')+'">'+NOMBRES_MES_CAL[m]+'</div>';
-    if(totalMes>0)h+='<div style="font-size:8.5px;font-weight:500;color:var(--c-anyelo)">$'+Math.round(totalMes).toLocaleString('es-CR')+'</div>';
+    if(totalMes>0)h+='<div style="font-size:8.5px;font-weight:500;color:var(--c-anyelo)">'+corto(totalMes*TC_MERCADO)+'</div>';
     h+='</div>';
   }
   h+='</div>';
@@ -3862,10 +3711,10 @@ function pintarCalendarioAnio(){
     eventosAnio.forEach(function(e){
       h+='<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12px">';
       h+='<span style="color:var(--ink2)">'+esc(e.nombre)+' <span style="color:var(--ink4);font-size:10px">· '+NOMBRES_MES_CAL[e.fecha.getMonth()]+' '+MV_CAL_YEAR+'</span></span>';
-      h+='<span style="font-weight:500;color:var(--c-anyelo);font-family:JetBrains Mono,monospace">$'+Math.round(e.monto).toLocaleString('es-CR')+'</span></div>';
+      h+='<span style="font-weight:500;color:var(--c-anyelo);font-family:JetBrains Mono,monospace">'+enCRC(e.monto)+'</span></div>';
     });
     h+='<div style="display:flex;justify-content:space-between;padding:6px 0 2px;font-size:12px;font-weight:500;border-top:1px solid var(--border);margin-top:4px">';
-    h+='<span>Total '+MV_CAL_YEAR+'</span><span style="color:var(--c-anyelo);font-family:JetBrains Mono,monospace">$'+Math.round(totalAnio).toLocaleString('es-CR')+'</span></div>';
+    h+='<span>Total '+MV_CAL_YEAR+'</span><span style="color:var(--c-anyelo);font-family:JetBrains Mono,monospace">'+enCRC(totalAnio)+'</span></div>';
   } else {
     h+='<div style="text-align:center;color:var(--ink4);font-size:11px;padding:6px 0">Sin ingresos estimados en '+MV_CAL_YEAR+' — usá ‹ › para ver otros años.</div>';
   }
@@ -3881,47 +3730,17 @@ function pintarCalendarioAnio(){
   anios.forEach(function(y){
     var activo=String(y)===String(MV_CAL_YEAR);
     hA+='<div onclick="MV_CAL_YEAR='+y+';pintarCalendarioAnio()" style="background:'+(activo?'#f0eeff':'var(--fog)')+';border:'+(activo?'1px solid #c8b8ff':'1px solid transparent')+';border-radius:8px;padding:12px;text-align:center;cursor:pointer">';
-    hA+='<div style="font-size:20px;font-weight:500;color:var(--c-anyelo)">$'+Math.round(porAnio[y]).toLocaleString('es-CR')+'</div>';
+    hA+='<div style="font-size:20px;font-weight:500;color:var(--c-anyelo)">'+enCRC(porAnio[y])+'</div>';
     hA+='<div style="font-size:11px;color:var(--ink4);margin-top:2px">'+y+'</div></div>';
   });
   hA+='</div>';
   elAnual.innerHTML=hA;
 }
-function renderCruce(proyAnye){
-  var salario=(APP.personal&&APP.personal.salarioBruto)?APP.personal.salarioBruto:0;
-  var totalAnualProy=proyAnye.reduce(function(s,x){
-    var gan=calcGanancia(x.proj);return s+Math.max(0,gan*(x.socio.pctGanancia/100));
-  },0);
-  var ingresoMensualProy=totalAnualProy/14;
-  var pctSalario=salario>0?Math.min(Math.round((ingresoMensualProy/salario)*100),150):0;
-  var cruzado=salario>0&&ingresoMensualProy>=salario;
-  var h='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px">';
-  h+='<div style="background:var(--fog);border-radius:8px;padding:14px">';
-  h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Ingreso mensual empresa</div>';
-  h+='<div style="font-size:20px;font-weight:500;color:var(--c-anyelo)">$'+Math.round(ingresoMensualProy).toLocaleString('es-CR')+'</div>';
-  h+='<div style="font-size:10px;color:var(--ink4);margin-top:3px">promedio mensual proyectado</div></div>';
-  h+='<div style="background:var(--fog);border-radius:8px;padding:14px;cursor:pointer" onclick="abrirModalSalario()" title="Tocá para editar tu salario objetivo">';
-  h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Salario externo ✎</div>';
-  h+='<div style="font-size:20px;font-weight:500;color:var(--ink3)">'+(salario>0?'$'+salario.toLocaleString('es-CR'):'—')+'</div>';
-  h+='<div style="font-size:10px;color:var(--ink4);margin-top:3px">bruto mensual</div></div>';
-  h+='<div style="background:'+(cruzado?'var(--mist)':'var(--fog)')+';border-radius:8px;padding:14px;border:'+(cruzado?'1px solid var(--mint)':'none')+'">';
-  h+='<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Empresa vs salario</div>';
-  h+='<div style="font-size:20px;font-weight:500;color:'+(cruzado?'var(--leaf)':'var(--c-anyelo)')+'">'+pctSalario+'%</div>';
-  h+='<div style="font-size:10px;color:'+(cruzado?'var(--leaf)':'var(--ink4)')+';margin-top:3px">'+(cruzado?'✅ Ya superaste el salario':'del salario externo')+'</div></div></div>';
-  // Barra visual
-  h+='<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;margin-bottom:5px">';
-  h+='<span style="font-size:11px;font-weight:600;color:var(--ink2)">Progreso hacia independencia financiera</span>';
-  h+='<span style="font-size:11px;font-family:JetBrains Mono,monospace;color:var(--c-anyelo);font-weight:500">'+pctSalario+'%</span></div>';
-  h+='<div style="height:10px;background:var(--bg);border-radius:5px;overflow:hidden;position:relative">';
-  h+='<div style="height:100%;width:'+pctSalario+'%;background:linear-gradient(to right,var(--c-anyelo),var(--lime2));border-radius:5px;transition:width 1.2s ease"></div>';
-  h+='<div style="position:absolute;left:calc(100% * '+(salario||ingresoMensualProy||1)+' / '+Math.max(ingresoMensualProy,(salario||1)+1)+');top:-1px;height:calc(100% + 2px);width:2px;background:var(--red);opacity:.6"></div>';
-  h+='</div>';
-  h+='<div style="display:flex;justify-content:space-between;margin-top:4px">';
-  h+='<span style="font-size:10px;color:var(--ink4)">$0</span>';
-  h+='<span style="font-size:10px;color:var(--red);font-weight:600">Meta: '+(salario>0?'$'+salario.toLocaleString('es-CR')+'/mes':'definí tu salario')+'</span>';
-  h+='<span style="font-size:10px;color:var(--ink4)">$'+Math.max(Math.round(ingresoMensualProy*1.5),3000).toLocaleString('es-CR')+'</span></div></div>';
-  h+='<div style="font-size:11px;color:var(--ink4);padding:10px;background:var(--fog);border-radius:6px">⚠ Registrá tus gastos personales mensuales para afinar este modelo y calcular el punto de cruce real.</div>';
-  document.getElementById('mv-cruce').innerHTML=h;
+// Dato personal de Anyelo: mismo cálculo que Mis Finanzas (asistente.js).
+function renderCruce(){
+  var esAdmin=usuarioActual&&usuarioActual.rol==='admin';
+  document.getElementById('mv-indep').style.display=esAdmin?'':'none';
+  document.getElementById('mv-cruce').innerHTML=esAdmin&&typeof indepHTML==='function'?indepHTML():'';
 }
 
 // ── SYNC CON SHEET ──
@@ -3969,10 +3788,12 @@ function filaDeTx(tx){
   var p=todosProy().find(function(x){return x.id===tx.projId;});
   // Columna 13 = projId: amarra por identidad, no por nombre. 14 = quién lo
   // registró. 15-16 quedan vacías (solo se usan si se borra). 17 = sociedad que
-  // facturó, 18 = número de factura.
+  // facturó, 18 = número de factura, 19 = IVA (o retención) en ₡, 20 = cómo se pagó
+  // ('' de la sociedad, 'credito', 'socio:Nombre'), 21 = vence, 22 = factura que se paga
+  // o, si es una corrección, a cuáles registros reemplaza.
   return [tx.id,tx.fecha,tx.tipo,tx.cat,tx.desc,tx.proveedor||'',tx.socio||'',
     tx.cosecha||'',(tx.tipo==='Gasto'?-tx.monto:tx.monto),tx.notas||'',tx.socio||'',
-    p?p.nombre:'',tx.projId||'',tx.creadoPor||'','','',tx.sociedad||'',tx.factura||''];
+    p?p.nombre:'',tx.projId||'',tx.creadoPor||'','','',tx.sociedad||'',tx.factura||'',tx.imp||'',tx.pago||'',tx.vence||'',tx.ref||''];
 }
 function apiPost(datos){
   return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -4188,9 +4009,9 @@ function popupDatosLote(id){
       h+='<div style="font-size:11px;color:var(--ink3);font-weight:500;margin-bottom:4px">🌿 '+esc(p.nombre)+'</div>';
       h+='<table style="font-size:11px;width:100%;border-collapse:collapse">';
       h+='<tr><td style="color:var(--ink4);padding:2px 0">Plantas</td><td style="text-align:right;font-weight:500">'+plantasTot.toLocaleString('es-CR')+'</td></tr>';
-      h+='<tr><td style="color:var(--ink4);padding:2px 0">Inversión</td><td style="text-align:right;font-weight:500">$'+Math.round(p.inv).toLocaleString('es-CR')+'</td></tr>';
-      h+='<tr><td style="color:var(--ink4);padding:2px 0">Ganancia proy.</td><td style="text-align:right;font-weight:500;color:var(--leaf)">$'+Math.round(gan).toLocaleString('es-CR')+'</td></tr>';
-      if(tuParte!==null)h+='<tr><td style="color:var(--ink4);padding:2px 0">Tu parte</td><td style="text-align:right;font-weight:500;color:var(--c-anyelo)">$'+Math.round(tuParte).toLocaleString('es-CR')+'</td></tr>';
+      h+='<tr><td style="color:var(--ink4);padding:2px 0">Inversión</td><td style="text-align:right;font-weight:500">'+enCRC(p.inv)+'</td></tr>';
+      h+='<tr><td style="color:var(--ink4);padding:2px 0">Utilidad antes de renta</td><td style="text-align:right;font-weight:500;color:var(--leaf)">'+enCRC(gan)+'</td></tr>';
+      if(tuParte!==null)h+='<tr><td style="color:var(--ink4);padding:2px 0">Tu parte, antes de impuestos</td><td style="text-align:right;font-weight:500;color:var(--c-anyelo)">'+enCRC(tuParte)+'</td></tr>';
       h+='</table>';
     }
   } else {
@@ -4980,7 +4801,8 @@ function cargarDesdeSheets(callback){
           return {id:id,projId:proj?proj.id:null,fecha:t[1],tipo:t[2],cat:t[3],desc:t[4],
             proveedor:t[5]||'',socio:t[6]||'',cosecha:t[7]||'',monto:Math.abs(monto),notas:t[9]||'',
             creadoPor:t[13]||'',eliminadoPor:t[14]||'',eliminadoEn:t[15]||'',
-            sociedad:t[16]||'',factura:String(t[17]||'')};
+            sociedad:t[16]||'',factura:String(t[17]||''),imp:parseFloat(t[18])||0,pago:String(t[19]||''),
+            vence:t[20]?isoLocal(fechaLocal(t[20])):'',ref:t[21]||''};
         }).sort(function(a,b){return b.id-a.id;});
         // Separar en activas (visibles) vs papelera (borrado suave, recuperable)
         APP.papelera=APP.tx.filter(function(t){return t.eliminadoPor;});
@@ -4995,6 +4817,8 @@ function cargarDesdeSheets(callback){
       }
       if(Array.isArray(data.labores))APP.labores=data.labores.filter(function(f){return f[0]!==''&&!f[14];}).map(function(f){
         return {id:f[0],fecha:f[1],proyecto:f[2],actividad:f[3],etapa:f[4],responsable:f[5],lote:f[6],notas:String(f[10]||'')};});
+      if(Array.isArray(data.inventario)&&typeof leerInventario==='function'&&!(INV_EN>=inicio))APP.inventario=leerInventario(data.inventario);
+      reamarrar();
       aplicarListas();
       saveL();
       marcarEstadoConexion(true);
@@ -5889,6 +5713,8 @@ function importarPersonal(){
 }
 
 function toUSD(m,mon){var tc=APP.personal?(APP.personal.tc||520):520;return mon==='USD'?m:m/tc;}
+// Mis Finanzas suma en dólares por dentro y muestra colones, al tipo de cambio de «Mi salario».
+function pfC(usd){return colones((parseFloat(usd)||0)*(APP.personal&&APP.personal.tc||520));}
 function fmtM(m,mon){if(mon==='USD')return '$'+Math.round(m).toLocaleString('es-CR');return '\u20A1'+Math.round(m).toLocaleString('es-CR');}
 
 function calcTotPresUSD(){return(APP.personal.categorias||[]).reduce(function(s,c){return s+toUSD(c.presupuesto,c.moneda);},0);}
@@ -5929,25 +5755,28 @@ function pfTab(id,btn){
 
 function renderMisFinanzas(){
   initPersonal();
+  // La participación que se calcula es la de Anyelo: solo la ve Anyelo.
+  document.getElementById('pf-tab-indep').style.display=soyAdmin()?'':'none';
+  document.getElementById('pf-indep').innerHTML=soyAdmin()?'<div class="card"><div class="ch"><div class="ct">Cuándo podrías vivir de JORISU</div><button class="btn btn-ghost btn-sm" onclick="pfTab(\'integracion\',document.getElementById(\'pf-tab-indep\'));document.getElementById(\'pft-integracion\').scrollIntoView({block:\'center\'})">Ver detalle</button></div><div class="cb"><p class="asi-gr2" style="margin:0">'+indepFrase(independencia())+'</p></div></div>':'';
   pfActions(PF_TAB);
   var mc=calcMargen();
   var gast=calcGastadoMesUSD(PF_MES);
   var sb=APP.personal.salarioBruto||0;
-  document.getElementById('pf-salario-bruto').textContent=sb>0?'$'+sb.toLocaleString('es-CR')+'/mes':'— agregar';
+  document.getElementById('pf-salario-bruto').textContent=sb>0?pfC(sb)+'/mes':'— agregar';
   document.getElementById('pf-stats').innerHTML=
-    '<div><div class="pf-sv">$'+Math.round(mc.neto)+'</div><div class="pf-sl">Salario neto/mes</div></div>'+
+    '<div><div class="pf-sv">'+pfC(mc.neto)+'</div><div class="pf-sl">Salario neto/mes</div></div>'+
     '<div style="opacity:.5;font-size:18px;align-self:center">−</div>'+
-    '<div><div class="pf-sv">$'+Math.round(mc.presEsencial)+'</div><div class="pf-sl">Gastos esenciales</div></div>'+
+    '<div><div class="pf-sv">'+pfC(mc.presEsencial)+'</div><div class="pf-sl">Gastos esenciales</div></div>'+
     '<div style="opacity:.5;font-size:18px;align-self:center">−</div>'+
-    '<div><div class="pf-sv">$'+Math.round(mc.deu)+'</div><div class="pf-sl">Deudas mensuales</div></div>'+
+    '<div><div class="pf-sv">'+pfC(mc.deu)+'</div><div class="pf-sl">Deudas mensuales</div></div>'+
     '<div style="opacity:.5;font-size:18px;align-self:center">=</div>'+
-    '<div><div class="pf-sv" style="color:'+(mc.libre>0?'#a8ffb8':'#ffaaaa')+'">'+(mc.libre>0?'+':'')+' $'+Math.round(mc.libre)+'</div><div class="pf-sl">Margen libre</div></div>'+
-    '<div style="border-left:1px solid rgba(255,255,255,.15);padding-left:18px"><div class="pf-sv" style="color:#fff">$'+Math.round(gast)+'</div><div class="pf-sl">Gastado '+getMesLabel(PF_MES)+'</div></div>';
+    '<div><div class="pf-sv" style="color:'+(mc.libre>0?'#a8ffb8':'#ffaaaa')+'">'+(mc.libre>0?'+':'')+' '+pfC(mc.libre)+'</div><div class="pf-sl">Margen libre</div></div>'+
+    '<div style="border-left:1px solid rgba(255,255,255,.15);padding-left:18px"><div class="pf-sv" style="color:#fff">'+pfC(gast)+'</div><div class="pf-sl">Gastado '+getMesLabel(PF_MES)+'</div></div>';
   document.getElementById('pf-kpis').innerHTML=
-    '<div class="kpi p"><div class="kl">Salario neto</div><div class="kv">$'+mc.neto+'</div><div class="ks">estimado</div></div>'+
-    '<div class="kpi s"><div class="kl">Presupuesto total</div><div class="kv">$'+Math.round(mc.presTot)+'</div><div class="ks">'+getMesLabel(PF_MES)+'</div></div>'+
-    '<div class="kpi '+(gast>mc.presTot?'r':'b')+'"><div class="kl">Gastado este mes</div><div class="kv">$'+Math.round(gast)+'</div><div class="ks">'+(gast>mc.presTot?'\u26A0\uFE0F Sobre presupuesto':'dentro del plan')+'</div></div>'+
-    '<div class="kpi '+(mc.libre>0?'g':'r')+'"><div class="kl">Margen libre</div><div class="kv" style="color:'+(mc.libre>0?'var(--leaf2)':'var(--red)')+'">'+(mc.libre>0?'+':'')+' $'+Math.round(mc.libre)+'</div><div class="ks">sin no esenciales</div></div>';
+    '<div class="kpi p"><div class="kl">Salario neto</div><div class="kv">'+pfC(mc.neto)+'</div><div class="ks">estimado</div></div>'+
+    '<div class="kpi s"><div class="kl">Presupuesto total</div><div class="kv">'+pfC(mc.presTot)+'</div><div class="ks">'+getMesLabel(PF_MES)+'</div></div>'+
+    '<div class="kpi '+(gast>mc.presTot?'r':'b')+'"><div class="kl">Gastado este mes</div><div class="kv">'+pfC(gast)+'</div><div class="ks">'+(gast>mc.presTot?'\u26A0\uFE0F Sobre presupuesto':'dentro del plan')+'</div></div>'+
+    '<div class="kpi '+(mc.libre>0?'g':'r')+'"><div class="kl">Margen libre</div><div class="kv" style="color:'+(mc.libre>0?'var(--leaf2)':'var(--red)')+'">'+(mc.libre>0?'+':'')+' '+pfC(mc.libre)+'</div><div class="ks">sin no esenciales</div></div>';
   if(PF_TAB==='resumen')renderPFResumen();
   else if(PF_TAB==='presupuesto')renderPFPresupuesto();
   else if(PF_TAB==='gastos')renderPFGastos();
@@ -5974,8 +5803,8 @@ function renderPFResumen(){
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">'+
         '<div style="display:flex;align-items:center;gap:7px"><span style="font-size:16px">'+cat.icono+'</span>'+
           '<span style="font-size:12px;font-weight:600;color:var(--ink2)">'+cat.nombre+'</span>'+tbadge+'</div>'+
-        '<div><span style="font-size:13px;font-family:JetBrains Mono,monospace;font-weight:500;color:'+bc+'">$'+Math.round(gast)+'</span>'+
-          '<span style="font-size:11px;color:var(--ink4)"> / $'+Math.round(pres)+' ('+pct+'%)</span></div>'+
+        '<div><span style="font-size:13px;font-family:JetBrains Mono,monospace;font-weight:500;color:'+bc+'">'+pfC(gast)+'</span>'+
+          '<span style="font-size:11px;color:var(--ink4)"> / '+pfC(pres)+' ('+pct+'%)</span></div>'+
       '</div>'+
       '<div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden">'+
         '<div style="height:100%;width:'+pct+'%;background:'+bc+';border-radius:4px;transition:width .8s"></div></div>'+
@@ -5985,7 +5814,7 @@ function renderPFResumen(){
   var ptot=totP>0?Math.round((totG/totP)*100):0;
   h+='<div style="border-top:2px solid var(--border);padding-top:10px;display:flex;justify-content:space-between">'+
     '<span style="font-size:12px;font-weight:500;color:var(--ink2)">TOTAL</span>'+
-    '<span style="font-size:14px;font-family:JetBrains Mono,monospace;font-weight:500;color:'+(ptot>=85?'var(--terracota)':'var(--leaf)')+'">$'+Math.round(totG)+' / $'+Math.round(totP)+' ('+ptot+'%)</span>'+
+    '<span style="font-size:14px;font-family:JetBrains Mono,monospace;font-weight:500;color:'+(ptot>=85?'var(--terracota)':'var(--leaf)')+'">'+pfC(totG)+' / '+pfC(totP)+' ('+ptot+'%)</span>'+
   '</div></div></div>';
   var rec=(p.gastosPersonales||[]).filter(function(g){return g.fecha.startsWith(mes);}).slice().sort(function(a,b){return b.fecha.localeCompare(a.fecha);}).slice(0,8);
   if(rec.length>0){
@@ -6037,15 +5866,15 @@ function renderPFPresupuesto(){
           'style="font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:6px;padding:4px 5px;background:var(--fog);text-align:right;width:88px;font-family:JetBrains Mono,monospace" '+
           'onchange="actPresCat('+cat.id+',this.value)">'+
         '<span style="font-size:10px;color:var(--ink4)">'+cat.moneda+'</span></div>'+
-      '<span style="font-size:12px;font-family:JetBrains Mono,monospace;font-weight:500;color:var(--c-anyelo);text-align:right">$'+Math.round(usd)+'</span>'+
+      '<span style="font-size:12px;font-family:JetBrains Mono,monospace;font-weight:500;color:var(--c-anyelo);text-align:right">'+pfC(usd)+'</span>'+
       '<button onclick="eliminarCategoria('+cat.id+')" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:14px">\u2715</button>'+
     '</div>';
   });
   h+='</div>'; // cierra overflow-x:auto
   h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--fog);border-top:2px solid var(--border)">'+
     '<span style="font-size:12px;font-weight:500;color:var(--ink2)">TOTAL PRESUPUESTADO</span>'+
-    '<div style="text-align:right"><div style="font-size:15px;font-weight:500;font-family:JetBrains Mono,monospace;color:var(--c-anyelo)">$'+Math.round(totU)+'/mes</div>'+
-      '<div style="font-size:11px;color:var(--ink4)">Margen libre: $'+Math.round(mc.libre)+'</div></div>'+
+    '<div style="text-align:right"><div style="font-size:15px;font-weight:500;font-family:JetBrains Mono,monospace;color:var(--c-anyelo)">'+pfC(totU)+'/mes</div>'+
+      '<div style="font-size:11px;color:var(--ink4)">Margen libre: '+pfC(mc.libre)+'</div></div>'+
   '</div></div>';
   document.getElementById('pft-presupuesto').innerHTML=h;
 }
@@ -6064,7 +5893,7 @@ function renderPFGastos(){
     '<button onclick="PF_MES=prevMes(PF_MES);renderPFGastos()" class="btn btn-ghost btn-sm">\u2039 Anterior</button>'+
     '<div style="font-size:14px;font-weight:500;color:var(--forest);flex:1;text-align:center">'+getMesLabel(mes)+'</div>'+
     '<button onclick="PF_MES=nextMes(PF_MES);renderPFGastos()" class="btn btn-ghost btn-sm">Siguiente \u203A</button></div>';
-  h+='<div class="card"><div class="ch"><div class="ct">Gastos de '+getMesLabel(mes)+'</div><div class="ctag">$'+Math.round(totMes)+' total</div></div>';
+  h+='<div class="card"><div class="ch"><div class="ct">Gastos de '+getMesLabel(mes)+'</div><div class="ctag">'+pfC(totMes)+' total</div></div>';
   if(gMes.length===0){
     h+='<div style="padding:32px;text-align:center;color:var(--ink4)"><div style="font-size:28px;margin-bottom:8px">\uD83D\uDCCB</div><div style="font-size:13px;font-weight:600">Sin gastos este mes</div><div style="font-size:11px;margin-top:4px">Usar "+ Registrar gasto" arriba</div></div>';
   } else {
@@ -6089,7 +5918,7 @@ function renderPFGastos(){
       '</div>';
     });
     h+='<div style="display:flex;justify-content:flex-end;padding:10px 16px;background:var(--fog);border-top:2px solid var(--border);min-width:520px">'+
-      '<span style="font-size:13px;font-weight:500;font-family:JetBrains Mono,monospace;color:var(--red)">Total: -$'+Math.round(totMes)+'</span></div>'+'</div>';
+      '<span style="font-size:13px;font-weight:500;font-family:JetBrains Mono,monospace;color:var(--red)">Total: -'+pfC(totMes)+'</span></div>'+'</div>';
   }
   h+='</div>';
   document.getElementById('pft-gastos').innerHTML=h;
@@ -6097,74 +5926,14 @@ function renderPFGastos(){
 
 // ── INTEGRACIÓN EMPRESA ──
 function renderPFIntegracion(){
-  initPersonal();
-  var p=APP.personal,neto=p.salarioNeto||0,mc=calcMargen();
-  var proyAnye=APP.proyectos.map(function(proj){
-    var s=proj.socios.find(function(x){return x.nombre.toLowerCase().includes('anyelo');});
-    if(!s)return null;
-    var gan=calcGanancia(proj),tp=Math.max(0,gan*(s.pctGanancia/100)),ml=calcMesesACosecha(proj);
-    return{proj:proj,socio:s,tuParte:tp,mesesLeft:ml};
-  }).filter(Boolean);
-  var totJ=proyAnye.reduce(function(s,x){return s+x.tuParte;},0);
-  // Próxima cosecha con datos reales (reemplaza una nota que antes estaba
-  // escrita a mano y quedaba desactualizada — ver discrepancia Corona 4 15/08/2026).
-  var proxima=proyAnye.filter(function(x){return x.mesesLeft>0;}).sort(function(a,b){return a.mesesLeft-b.mesesLeft;})[0];
-  var notaProxima;
-  if(proxima){
-    var fProx=calcFechaCosechaEstimada(proxima.proj);
-    var fProxTxt=fProx?(MESES_CORTOS[fProx.getMonth()]+'. '+fProx.getFullYear()):('~'+proxima.mesesLeft+' meses');
-    notaProxima='📌 '+fProxTxt+': cosecha '+proxima.proj.nombre+' (≈$'+Math.round(proxima.tuParte).toLocaleString('es-CR')+' tu parte) → próxima entrada de efectivo proyectada.';
-  } else {
-    notaProxima='📌 Sin proyectos con cosecha pendiente registrada.';
-  }
-  var h='<div class="g3" style="margin-bottom:14px">';
-  h+='<div style="background:var(--fog);border:1px solid var(--border);border-radius:var(--radius);padding:16px">'+
-    '<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">\uD83C\uDFE2 Salario externo</div>'+
-    '<div style="font-size:24px;font-weight:500;color:var(--ink3)">$'+neto+'</div>'+
-    '<div style="font-size:11px;color:var(--ink4);margin-top:4px">neto mensual estimado</div></div>';
-  h+='<div style="background:var(--mist);border:1px solid var(--mint);border-radius:var(--radius);padding:16px">'+
-    '<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">\uD83C\uDF4D Empresa (tu parte)</div>'+
-    '<div style="font-size:24px;font-weight:500;color:var(--leaf2)">$'+Math.round(totJ)+'</div>'+
-    '<div style="font-size:11px;color:var(--ink4);margin-top:4px"><span class="badge-proy">proyectado</span> total cosechas</div></div>';
-  h+='<div style="background:linear-gradient(135deg,#f0eeff,#fff);border:1px solid #c8b8ff;border-radius:var(--radius);padding:16px">'+
-    '<div style="font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">\uD83D\uDCCA Margen libre actual</div>'+
-    '<div style="font-size:24px;font-weight:500;color:var(--c-anyelo)">'+(mc.libre>0?'+':'')+' $'+Math.round(mc.libre)+'</div>'+
-    '<div style="font-size:11px;color:var(--ink4);margin-top:4px">salario - gastos esenciales - deudas</div></div>';
-  h+='</div>';
-  h+='<div class="card"><div class="ch"><div class="ct">Proyectos con participación de Anyelo</div><div class="ctag badge-proy">proyectado</div></div>';
-  if(proyAnye.length===0){h+='<div style="padding:24px;text-align:center;color:var(--ink4)">No hay proyectos activos.</div>';}
-  else{
-    proyAnye.forEach(function(x){
-      var pctM=x.mesesLeft>0?Math.round(x.tuParte/x.mesesLeft):0;
-      h+='<div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start">'+
-        '<div><div style="font-size:13px;font-weight:500">\uD83C\uDF3F '+x.proj.nombre+'</div>'+
-          '<div style="font-size:11px;color:var(--ink4);margin-top:2px">'+x.socio.pctGanancia+'% ganancia \u00B7 ~'+x.mesesLeft+' meses para cosecha</div>'+
-          '<div style="font-size:11px;color:var(--c-anyelo);margin-top:3px">\u2248 $'+pctM+'/mes si se prorratea</div></div>'+
-        '<div style="text-align:right"><div style="font-size:16px;font-weight:500;color:var(--leaf2)">$'+Math.round(x.tuParte)+'</div><span class="badge-proy">proyectado</span></div></div>';
-    });
-  }
-  h+='</div>';
-  var ingrM=proyAnye.length>0?totJ/Math.max(1,proyAnye[0].mesesLeft):0;
-  var pctC=Math.min(Math.round((ingrM/neto)*100),150);
-  h+='<div class="card"><div class="ch"><div class="ct">Independencia financiera</div><div class="ctag badge-proy">proyectado</div></div><div class="cb">'+
-    '<div style="display:flex;justify-content:space-between;margin-bottom:6px">'+
-      '<span style="font-size:11px;font-weight:600">Ingresos empresa vs salario</span>'+
-      '<span style="font-size:13px;font-weight:500;color:var(--c-anyelo)">'+pctC+'%</span></div>'+
-    '<div style="height:10px;background:var(--bg);border-radius:5px;overflow:hidden">'+
-      '<div style="height:100%;width:'+pctC+'%;background:linear-gradient(to right,var(--c-anyelo),var(--lime2));border-radius:5px;transition:width 1.2s"></div></div>'+
-    '<div style="display:flex;justify-content:space-between;margin-top:4px">'+
-      '<span style="font-size:10px;color:var(--ink4)">$0</span>'+
-      '<span style="font-size:10px;color:var(--red);font-weight:600">Meta: $'+neto+'/mes</span>'+
-      '<span style="font-size:10px;color:var(--ink4)">$'+(neto*2)+'</span></div>'+
-    '<div style="margin-top:10px;padding:10px;background:var(--fog);border-radius:6px;font-size:11px;color:var(--ink3)">'+notaProxima+'</div>'+
-  '</div></div>';
-  document.getElementById('pft-integracion').innerHTML=h;
+  if(!soyAdmin())return;
+  document.getElementById('pft-integracion').innerHTML='<div class="card"><div class="ch"><div class="ct">Cuándo podrías vivir de JORISU</div><div class="ctag badge-proy">forecast</div></div><div class="cb">'+indepHTML()+'</div></div>';
 }
 
 // ── DEUDAS ──
 function renderPFDeudas(){
   var p=APP.personal,totD=calcTotDeuUSD();
-  var h='<div class="card"><div class="ch"><div class="ct">Deudas activas</div><div class="ctag">$'+Math.round(totD)+'/mes total</div></div>';
+  var h='<div class="card"><div class="ch"><div class="ct">Deudas activas</div><div class="ctag">'+pfC(totD)+'/mes total</div></div>';
   if(!p.deudas||p.deudas.length===0){h+='<div style="padding:24px;text-align:center;color:var(--ink4)">Sin deudas.</div>';}
   else{
     p.deudas.forEach(function(d){
@@ -6180,7 +5949,7 @@ function renderPFDeudas(){
         '</div>'+
         '<div style="text-align:right">'+
           '<div style="font-size:15px;font-weight:500;font-family:JetBrains Mono,monospace;color:var(--c-anyelo)">'+fmtM(d.cuota,d.moneda)+'</div>'+
-          '<div style="font-size:10px;color:var(--ink4)">\u2248$'+Math.round(usd)+'/mes</div>'+
+          (d.moneda==='USD'?'<div style="font-size:10px;color:var(--ink4)">\u2248 '+pfC(usd)+'/mes</div>':'')+
           '<button onclick="eliminarDeuda('+d.id+')" style="font-size:10px;background:none;border:none;cursor:pointer;color:var(--red);margin-top:3px">\u2715 eliminar</button></div>'+
       '</div>';
     });
@@ -6189,7 +5958,7 @@ function renderPFDeudas(){
   var tazas=p.deudas?p.deudas.filter(function(d){return d.tipo==='tasa_cero'&&d.cuotasRestantes>0;}).sort(function(a,b){return a.cuotasRestantes-b.cuotasRestantes;}):[];
   if(tazas.length>0){
     var libT=tazas.reduce(function(s,d){return s+toUSD(d.cuota,d.moneda);},0);
-    h+='<div class="card"><div class="ch"><div class="ct">Pr\u00F3ximos en terminar</div><div class="ctag">libera ~$'+Math.round(libT)+'/mes</div></div><div class="cb">';
+    h+='<div class="card"><div class="ch"><div class="ct">Pr\u00F3ximos en terminar</div><div class="ctag">libera ~'+pfC(libT)+'/mes</div></div><div class="cb">';
     tazas.forEach(function(d){
       var usd=toUSD(d.cuota,d.moneda);
       var bg=d.cuotasRestantes<=3?'var(--mist)':d.cuotasRestantes<=6?'#fff8e1':'var(--fog)';
@@ -6199,7 +5968,7 @@ function renderPFDeudas(){
           '<div style="font-size:16px;font-weight:500;color:'+col+'">'+d.cuotasRestantes+'</div>'+
           '<div style="font-size:9px;color:var(--ink4)">meses</div></div>'+
         '<div><div style="font-size:12px;font-weight:600">'+d.nombre+'</div>'+
-          '<div style="font-size:11px;color:var(--ink4)">libera \u2248$'+Math.round(usd)+'/mes</div></div></div>';
+          '<div style="font-size:11px;color:var(--ink4)">libera \u2248'+pfC(usd)+'/mes</div></div></div>';
     });
     h+='</div></div>';
   }
@@ -6339,6 +6108,12 @@ function eliminarDeuda(id){
 
 
 </script>
-<script src="asistente.js?v=2026.12.26.2"></script>
+<script src="mercado_datos.js?v=2026.12.26.3"></script>
+<script src="contabilidad.js?v=2026.12.26.3"></script>
+<script src="fiscal.js?v=2026.12.26.3"></script>
+<script src="libros.js?v=2026.12.26.3"></script>
+<script src="mercado.js?v=2026.12.26.3"></script>
+<script src="ontologia.js?v=2026.12.26.3"></script>
+<script src="asistente.js?v=2026.12.26.3"></script>
 </body>
 </html>

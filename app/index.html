@@ -255,6 +255,13 @@ function leer(k, def) { try { var v = localStorage.getItem(k); return v ? JSON.p
 function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function usd(n) { return '$' + Math.round(Number(n) || 0).toLocaleString('es-CR'); }
 function crc(n) { return '₡' + Math.round(Number(n) || 0).toLocaleString('es-CR'); }
+// Colones con que se anotó un movimiento (van al inicio de las notas), igual que en el panel.
+function tcPanel() { return D.tcPanel || TC_POR_DEFECTO; }
+function numCR(v) { return parseFloat(String(v).replace(/[^\d,]/g, '').replace(',', '.')) || 0; }
+function txCRC(t) {
+  var n = t.notas || '', m = /^\[₡([\d.,\s]+) @/.exec(n) || /^Depositado: ₡([\d.,\s]+)/.exec(n), d = !m && /^\[US\$ @ ₡([\d.,]+)\/\$\]/.exec(n);
+  return m ? numCR(m[1]) : (Number(t.monto) || 0) * (d && parseFloat(d[1].replace(',', '.')) || tcPanel());
+}
 function hoyISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function parseMonto(t) {
   t = String(t || '').trim(); if (!t) return 0;
@@ -284,7 +291,7 @@ function pedirDatos(llave) {
 }
 
 function procesarDatos(data) {
-  var d = { proyectos: [], tx: [], lotes: [], fincas: [], mediciones: [], calibres: CALIBRES_DEFAULT, tc: TC_POR_DEFECTO, maxId: 0 };
+  var d = { proyectos: [], tx: [], lotes: [], fincas: [], mediciones: [], listas: {}, calibres: CALIBRES_DEFAULT, tc: TC_POR_DEFECTO, maxId: 0 };
   (data.proyectos || []).forEach(function (p) {
     var socios = []; try { socios = JSON.parse(p[10] || '[]'); } catch (e) {}
     var precios = JSON.parse(JSON.stringify(PRECIOS_BASE));
@@ -293,7 +300,7 @@ function procesarDatos(data) {
     d.proyectos.push({ id: parseInt(p[0]), nombre: p[1], ha: parseFloat(p[3]) || 1.5, plantas: parseInt(p[4]) || 65000,
       inv: parseFloat(p[5]) || 0, ciclo: p[6], siembra: p[7], color: p[8] || '#1a5c2e', activo: p[9] === 'Sí',
       socios: socios, precios: precios, rend: parseFloat(p[12]) || 100, mort: parseFloat(p[13]) || 5,
-      presupuesto: presupuesto, tipoSemilla: p[15] || 'corona' });
+      presupuesto: presupuesto, tipoSemilla: p[15] || 'corona', sociedad: p[16] || '' });
   });
   (data.config || []).forEach(function (r) {
     try {
@@ -303,19 +310,24 @@ function procesarDatos(data) {
       if (r[0] === 'tipo_cambio_usd_crc') { var t = parseFloat(r[1]); if (t > 100 && !d.tcPanel) d.tc = t; }
       // El que se pone a mano en el panel manda sobre el del día
       if (r[0] === 'tc_panel') { var tp = parseFloat(r[1]); if (tp >= 100 && tp <= 2000) d.tc = d.tcPanel = tp; }
+      if (r[0] === 'listas') d.listas = JSON.parse(r[1]) || {};
       if (r[0] === 'mediciones_lotes') { var m = JSON.parse(r[1]); if (Array.isArray(m)) d.mediciones = m; }
     } catch (e) {}
   });
   (data.transacciones || []).forEach(function (t) {
     var id = parseInt(t[0]); if (id > d.maxId) d.maxId = id;
     if (t[14]) return; // en la papelera del panel
+    if (['Gasto', 'Ingreso', 'Aporte'].indexOf(t[2]) === -1) return; // pagos, cobros y ajustes: solo en Contabilidad del panel
     var pid = parseInt(t[12]);
     var proj = (!isNaN(pid) && pid) ? d.proyectos.find(function (p) { return p.id === pid; }) : null;
     if (!proj) proj = d.proyectos.find(function (p) { return p.nombre === t[11]; });
     d.tx.push({ id: id, projId: proj ? proj.id : null, fecha: t[1], tipo: t[2], cat: t[3], desc: t[4],
       proveedor: t[5] || '', monto: Math.abs(parseFloat(t[8]) || 0), notas: t[9] || '' });
   });
-  d.tx.sort(function (a, b) { return b.id - a.id; });
+  // Los proyectos archivados en el panel tampoco se ven acá.
+  var arch = d.listas.archivados || [];
+  d.tx = d.tx.filter(function (t) { return arch.indexOf(t.projId) === -1; }).sort(function (a, b) { return b.id - a.id; });
+  d.proyectos = d.proyectos.filter(function (p) { return arch.indexOf(p.id) === -1; });
   return d;
 }
 
@@ -324,7 +336,18 @@ function procesarDatos(data) {
 // ═══════════════════════════════════════════════════════════════
 function miSocio(p) { return (p.socios || []).find(function (s) { return String(s.nombre || '').toLowerCase().indexOf(USUARIO.id) !== -1; }) || null; }
 function misProyectos() { return D.proyectos.filter(function (p) { return p.activo !== false && miSocio(p); }); }
-function duracionCiclo(p) { return (p.ciclo === 'PC' && p.tipoSemilla === 'guia') ? DURACION_PC_GUIA_MESES : (DURACION_CICLO_MESES[p.ciclo] || 14); }
+// Cosecha: manda el mes fijado en el panel; si no, el día que se forzó + 5 meses. La misma regla del panel.
+function cosechaFijada(p) {
+  var l = D.listas || {}, c = (l.cosechas || {})[p.id], f = (l.forzados || {})[p.id];
+  if (c) return new Date(+c.slice(0, 4), +c.slice(5, 7) - 1, 1);
+  if (f) return new Date(+f.slice(0, 4), +f.slice(5, 7) + 4, 1);
+  return null;
+}
+function duracionCiclo(p) {
+  var c = p.siembra ? cosechaFijada(p) : null;
+  if (c) return Math.max(1, (c.getFullYear() - parseInt(String(p.siembra).slice(0, 4))) * 12 + c.getMonth() + 1 - parseInt(String(p.siembra).slice(5, 7)));
+  return (p.ciclo === 'PC' && p.tipoSemilla === 'guia') ? DURACION_PC_GUIA_MESES : (DURACION_CICLO_MESES[p.ciclo] || 14);
+}
 function mesesDesde(siembra) {
   if (!siembra) return 1; var s = String(siembra).split('-'); var y = parseInt(s[0]), m = parseInt(s[1]);
   var n = new Date(); return Math.max(1, Math.min((n.getFullYear() - y) * 12 + (n.getMonth() + 1 - m) + 1, 20));
@@ -342,7 +365,14 @@ function ingresoEstimado(p) {
     return s + ton * (pr.pct / 100) * 1000 * pr.precio;
   }, 0);
 }
-function sumaTx(projId, tipo) { return D.tx.filter(function (t) { return t.projId === projId && t.tipo === tipo; }).reduce(function (s, t) { return s + t.monto; }, 0); }
+function sumaTx(projId, tipo) { return D.tx.filter(function (t) { return t.projId === projId && t.tipo === tipo; }).reduce(function (s, t) { return s + txCRC(t); }, 0); }
+// Presupuesto del proyecto en colones. Las metas por categoría están por hectárea: solo valen si no hay inversión.
+function presupuestoCRC(p) { return (p.inv || presupuestoTotal(p)) * tcPanel(); }
+// Tu parte de la utilidad, antes de impuestos: la misma cuenta de Portafolio.
+function miParte(p) {
+  var s = miSocio(p);
+  return Math.max(0, (ingresoEstimado(p) * tcPanel() - Math.max(p.inv * tcPanel(), sumaTx(p.id, 'Gasto'))) * ((s && s.pctGanancia) || 0) / 100);
+}
 function presupuestoTotal(p) { return Object.keys(p.presupuesto || {}).reduce(function (s, k) { return s + (parseFloat(p.presupuesto[k]) || 0); }, 0); }
 
 // Avisos de temporada (mismo criterio que el panel: ventana de precio piso
@@ -350,9 +380,9 @@ function presupuestoTotal(p) { return Object.keys(p.presupuesto || {}).reduce(fu
 function alertas(p) {
   var out = []; var f = fechaCosecha(p);
   if (f) { var m = f.getMonth() + 1; if (m === 6 || (m === 7 && f.getDate() <= 25)) out.push('La cosecha cae en la ventana de precio piso (jun–25 jul). Pensá en adelantar o atrasar el forzamiento.'); }
-  if (p.siembra && p.ciclo === 'PC' && p.tipoSemilla !== 'guia') {
-    var mm = parseInt(String(p.siembra).split('-')[1]); var edad = 13 - mm;
-    if (edad >= 8 && edad < 10) out.push('Riesgo de floración natural con el frío (≈' + edad + ' meses en enero). Confirmar con Jonathan si conviene forzar antes.');
+  if (p.siembra && p.ciclo === 'PC' && p.tipoSemilla !== 'guia' && !((D.listas || {}).forzados || {})[p.id]) {
+    var aa = parseInt(String(p.siembra).split('-')[0]), mm = parseInt(String(p.siembra).split('-')[1]); var edad = 13 - mm;
+    if (edad >= 8 && edad < 10 && new Date() <= new Date(aa + 1, 1, 15)) out.push('Riesgo de floración natural con el frío (≈' + edad + ' meses en enero). Confirmar con Jonathan si conviene forzar antes.');
   }
   return out;
 }
@@ -371,18 +401,18 @@ function renderResumen() {
 
   var tuGanancia = 0, proxima = null;
   proys.forEach(function (p) {
-    var s = miSocio(p); var g = Math.max(0, (ingresoEstimado(p) - p.inv) * ((s && s.pctGanancia) || 0) / 100);
+    var g = miParte(p);
     tuGanancia += g; var f = fechaCosecha(p);
     if (f && f >= new Date(new Date().getFullYear(), new Date().getMonth(), 1) && (!proxima || f < proxima.f)) proxima = { f: f, p: p, g: g };
   });
   var mesActual = hoyISO().slice(0, 7);
   var idsMios = proys.map(function (p) { return p.id; });
   var gastoMes = D.tx.filter(function (t) { return t.tipo === 'Gasto' && idsMios.indexOf(t.projId) !== -1 && String(t.fecha).slice(0, 7) === mesActual; })
-    .reduce(function (s, t) { return s + t.monto; }, 0);
+    .reduce(function (s, t) { return s + txCRC(t); }, 0);
 
   var h = '<div class="tarjeta"><div class="fila2">' +
-    '<div><p class="etq">Tu ganancia estimada</p><p class="grande entra">' + usd(tuGanancia) + '</p><p class="sub">de ' + proys.length + ' proyecto' + (proys.length === 1 ? '' : 's') + '</p></div>' +
-    '<div><p class="etq">Gastado este mes</p><p class="grande">' + usd(gastoMes) + '</p><p class="sub">≈ ' + crc(gastoMes * D.tc) + '</p></div>' +
+    '<div><p class="etq">Tu parte, antes de impuestos</p><p class="grande entra">' + crc(tuGanancia) + '</p><p class="sub">de ' + proys.length + ' proyecto' + (proys.length === 1 ? '' : 's') + '</p></div>' +
+    '<div><p class="etq">Gastado este mes</p><p class="grande">' + crc(gastoMes) + '</p><p class="sub">≈ ' + usd(gastoMes / tcPanel()) + '</p></div>' +
     '</div>';
   if (proxima) {
     var meses = Math.max(0, (proxima.f.getFullYear() - new Date().getFullYear()) * 12 + proxima.f.getMonth() - new Date().getMonth());
@@ -393,22 +423,22 @@ function renderResumen() {
 
   proys.slice().sort(function (a, b) { var fa = fechaCosecha(a), fb = fechaCosecha(b); return (fa ? fa : 9e15) - (fb ? fb : 9e15); }).forEach(function (p) {
     var s = miSocio(p); var total = duracionCiclo(p); var mes = Math.min(mesesDesde(p.siembra), total);
-    var pres = presupuestoTotal(p); var gasto = sumaTx(p.id, 'Gasto'); var pct = pres > 0 ? Math.min(100, gasto / pres * 100) : 0;
-    var f = fechaCosecha(p); var ganancia = (ingresoEstimado(p) - p.inv) * ((s && s.pctGanancia) || 0) / 100;
+    var pres = presupuestoCRC(p); var gasto = sumaTx(p.id, 'Gasto'); var pct = pres > 0 ? Math.min(100, gasto / pres * 100) : 0;
+    var f = fechaCosecha(p);
     h += '<div class="tarjeta proy" style="border-left-color:' + esc(p.color) + '">' +
       '<div class="proyTop"><p class="proyNombre">' + esc(p.nombre) + '</p><span class="pill">' + esc(p.ciclo || '') + ' · mes ' + mes + ' de ' + total + '</span></div>' +
       '<p class="sub">' + p.ha + ' ha' + (f ? ' · cosecha estimada ' + MESES[f.getMonth()] + ' ' + f.getFullYear() : '') + '</p>' +
       '<div style="margin-top:10px"><p class="etq">Gastado vs presupuesto</p>' +
       '<div class="barra"><i class="' + (gasto > pres && pres > 0 ? 'pasado' : '') + '" style="width:' + pct.toFixed(0) + '%"></i></div>' +
-      '<p class="sub" style="margin:0">' + usd(gasto) + ' de ' + usd(pres) + (pres > 0 ? ' (' + Math.round(gasto / pres * 100) + '%)' : '') + '</p></div>' +
-      '<div class="datos"><div><b class="entra">' + usd(Math.max(0, ganancia)) + '</b><span>tu ganancia est. (' + ((s && s.pctGanancia) || 0) + '%)</span></div>' +
-      '<div><b>' + usd(sumaTx(p.id, 'Aporte')) + '</b><span>aportes registrados</span></div></div>' +
+      '<p class="sub" style="margin:0">' + crc(gasto) + ' de ' + crc(pres) + (pres > 0 ? ' (' + Math.round(gasto / pres * 100) + '%)' : '') + '</p></div>' +
+      '<div class="datos"><div><b class="entra">' + crc(miParte(p)) + '</b><span>tu parte, antes de impuestos (' + ((s && s.pctGanancia) || 0) + '%)</span></div>' +
+      '<div><b>' + crc(sumaTx(p.id, 'Aporte')) + '</b><span>aportes registrados</span></div></div>' +
       alertas(p).map(function (a) { return '<div class="alerta">' + esc(a) + '</div>'; }).join('') +
       '</div>';
   });
 
   // Últimos movimientos (incluye los que esperan señal)
-  var ultimos = cola.map(function (c) { return { pend: true, fecha: c.fecha, tipo: c.tipo, desc: c.desc, monto: c.montoUSD, cat: c.cat, projId: c.projId }; })
+  var ultimos = cola.map(function (c) { return { pend: true, fecha: c.fecha, tipo: c.tipo, desc: c.desc, monto: c.montoUSD, cat: c.cat, projId: c.projId, notas: c.notas }; })
     .concat(D.tx.filter(function (t) { return t.projId === null || idsMios.indexOf(t.projId) !== -1; })
       .sort(function (a, b) { return String(b.fecha).slice(0, 10) < String(a.fecha).slice(0, 10) ? -1 : String(b.fecha).slice(0, 10) > String(a.fecha).slice(0, 10) ? 1 : b.id - a.id; })
       .slice(0, 8));
@@ -416,7 +446,7 @@ function renderResumen() {
     var p = D.proyectos.find(function (x) { return x.id === t.projId; });
     return '<div class="mov"><div class="d">' + esc(t.desc || t.cat) + (t.pend ? '<span class="pendiente">sin subir</span>' : '') +
       '<small>' + fechaCorta(t.fecha) + ' · ' + esc(p ? p.nombre : 'General') + ' · ' + esc(t.cat || '') + '</small></div>' +
-      '<div class="m ' + (t.tipo === 'Gasto' ? '' : 'entra') + '">' + (t.tipo === 'Gasto' ? '−' : '+') + usd(t.monto) + '</div></div>';
+      '<div class="m ' + (t.tipo === 'Gasto' ? '' : 'entra') + '">' + (t.tipo === 'Gasto' ? '−' : '+') + crc(txCRC(t)) + '</div></div>';
   }).join('') : '<div class="vacio">Sin movimientos todavía.</div>') + '</div>';
 
   caja.innerHTML = h;
@@ -463,7 +493,10 @@ function guardarMovimiento() {
   var desc = document.getElementById('fDesc').value.trim() || (TIPO === 'Aporte' ? 'Aporte de capital' : '');
   if (!(monto > 0)) { aviso('Poné el monto.'); return; }
   if (!desc) { aviso('Poné una descripción corta.'); return; }
-  var pid = document.getElementById('fProyecto').value;
+  var pid = document.getElementById('fProyecto').value, fecha = document.getElementById('fFecha').value || hoyISO();
+  // Un período cerrado en Contabilidad no recibe movimientos.
+  var pr = D.proyectos.find(function (p) { return String(p.id) === pid; });
+  if (pr && (((D.listas || {}).cierres || {})[pr.sociedad] || []).some(function (c) { return !c.reab && fecha <= c.hasta; })) { aviso('Ese período ya está cerrado en Contabilidad. Usá una fecha más reciente.'); return; }
   var montoUSD = mon === 'CRC' ? Math.round(monto / D.tc * 100) / 100 : monto;
   // Igual que el panel: el monto en colones queda al inicio de las notas, y
   // una referencia corta evita subir dos veces lo mismo si se corta la señal.
@@ -472,7 +505,7 @@ function guardarMovimiento() {
     document.getElementById('fNotas').value.trim()).trim();
   notas = (notas ? notas + ' ' : '') + '(cel ' + ref + ')';
   var cola = leer(LLAVES.cola, []);
-  cola.push({ ref: ref, tipo: TIPO, projId: pid ? parseInt(pid) : null, fecha: document.getElementById('fFecha').value || hoyISO(),
+  cola.push({ ref: ref, tipo: TIPO, projId: pid ? parseInt(pid) : null, fecha: fecha,
     cat: document.getElementById('fCategoria').value, desc: desc, proveedor: document.getElementById('fProveedor').value.trim(),
     cosecha: document.getElementById('fCosecha').value, montoUSD: montoUSD, notas: notas, listo: false });
   guardar(LLAVES.cola, cola);
